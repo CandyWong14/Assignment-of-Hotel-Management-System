@@ -1,0 +1,15 @@
+{
+    "users": [
+        {
+            "username": "STF001",
+            "password": "123456",
+            "role": "Senior Staff"
+        },
+        {
+            "username": "STF002",
+            "password": "246810",
+            "role": "Staff"
+        }
+    ]
+}
+
