@@ -1,4 +1,3 @@
-
 import os
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -37,11 +36,11 @@ class HotelManagementApp:
 
         self.root = root
         self.root.title("Hotel Room Management Assistant")
-        icon_path = os.path.join(
+        self.icon_path = os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
              "download(1).ico"
             )
-        self.root.iconbitmap(icon_path)
+        self.set_window_icon(self.root)
         self.root.geometry("1200x750")
         self.root.minsize(1000, 650)
         self.root.configure(bg=BG_COLOR)
@@ -68,6 +67,9 @@ class HotelManagementApp:
             "WM_DELETE_WINDOW",
             self.close_application
         )
+
+    def set_window_icon(self, window):
+        window.iconbitmap(self.icon_path)
 
     # ==================================================
     # STYLE SETTINGS
@@ -138,6 +140,28 @@ class HotelManagementApp:
         style.configure(
             "TCombobox",
             padding=6
+        )
+
+        style.configure(
+            "RoomType.TCombobox",
+            fieldbackground=CARD_COLOR,
+            background=CARD_COLOR,
+            foreground=TEXT_COLOR,
+            padding=6
+        )
+
+        style.configure(
+            "NightlyRate.TEntry",
+            fieldbackground="#C0BDB9",
+            background="#C0BDB9",
+            foreground=TEXT_COLOR,
+            padding=7
+        )
+
+        style.map(
+            "NightlyRate.TEntry",
+            fieldbackground=[("readonly", "#C0BDB9")],
+            background=[("readonly", "#C0BDB9")]
         )
 
         style.configure(
@@ -621,27 +645,49 @@ class HotelManagementApp:
 
 def start_application():
 
+    # Create the main Tk window but hide it immediately.
+    # This prevents the default small Tkinter window from flashing.
     root = tk.Tk()
     root.withdraw()
 
-    login_window = tk.Toplevel(root)
+    icon_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "download(1).ico"
+    )
 
+    # Set the main window icon only if the icon file exists.
+    if os.path.isfile(icon_path):
+        root.iconbitmap(default=icon_path)
+
+    # Create the login window and keep it hidden while it is being built.
+    login_window = tk.Toplevel(root)
+    login_window.withdraw()
+    login_window.title("Luxe | Hotel Management Login")
+    login_window.geometry("1200x750")
+    login_window.minsize(1000, 650)
+
+    if os.path.isfile(icon_path):
+        login_window.iconbitmap(icon_path)
+
+    # Build the login interface.
     login_app = LoginPage(login_window)
 
-    # Wait until the login window is closed
+    # Display the completed login window.
+    login_window.deiconify()
+    login_window.lift()
+    login_window.focus_force()
+
+    # Wait until the login window is closed.
     root.wait_window(login_window)
 
-    # Check login result
+    # Open the main application only after successful login.
+    # Build the main interface while the root window is still hidden.
+    # This prevents the small default Tkinter window from appearing.
     if login_app.login_successful:
-
-        root.deiconify()
-
         HotelManagementApp(root)
-
+        root.deiconify()
         root.mainloop()
-
     else:
-
         root.destroy()
 
 

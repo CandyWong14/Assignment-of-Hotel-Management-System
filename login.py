@@ -423,7 +423,8 @@ class LoginPage:
 
             messagebox.showinfo(
                 "Login Successful",
-                "Welcome to Luxe, " + username + "!"
+                "Welcome to Luxe, " + username + "!",
+                parent=self.window
             )
 
             self.login_successful = True

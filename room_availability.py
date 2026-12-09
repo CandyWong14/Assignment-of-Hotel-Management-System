@@ -1,6 +1,5 @@
-
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, messagebox
 
 from config import (
     BG_COLOR,
@@ -178,7 +177,7 @@ class RoomAvailability:
             filters,
             text="Apply Filter",
             style="Accent.TButton",
-            command=self.refresh_availability
+            command=self.apply_filters
         ).pack(side="left", padx=(0, 8))
 
         ttk.Button(
@@ -212,8 +211,26 @@ class RoomAvailability:
 
     def search_rooms(self):
 
-        self.applied_search_text = self.search_var.get().strip().lower()
+        search_text = self.search_var.get().strip()
+
+        if search_text and (len(search_text) != 3 or not search_text.isdigit()):
+            messagebox.showwarning(
+                "Invalid Room Number",
+                "Please enter a room number using exactly 3 digits."
+            )
+            return
+
+        self.applied_search_text = search_text
         self.refresh_availability()
+
+        if search_text and not any(
+            str(room["room_number"]).strip() == search_text
+            for room in self.app.conn.data["rooms"]
+        ):
+            messagebox.showwarning(
+                "Room Not Found",
+                f"Room number {search_text} was not found."
+            )
 
     # ==============================
     # UPDATE SUMMARY CARDS
@@ -247,6 +264,16 @@ class RoomAvailability:
     # ==============================
     # REFRESH AVAILABILITY
     # ==============================
+
+    def apply_filters(self):
+
+        self.refresh_availability()
+
+        if not self.availability_tree.get_children():
+            messagebox.showerror(
+                "No Rooms Found",
+                "No rooms match the selected filters."
+            )
 
     def refresh_availability(self):
 

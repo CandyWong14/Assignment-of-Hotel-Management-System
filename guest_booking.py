@@ -1,4 +1,3 @@
-
 import random
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -185,6 +184,18 @@ class GuestBooking:
         ).grid(
             row=3,
             column=0,
+            sticky="w",
+            padx=5,
+            pady=5
+        )
+
+        ttk.Button(
+            form,
+            text="Update Selected Booking",
+            command=self.update_booking
+        ).grid(
+            row=3,
+            column=1,
             sticky="w",
             padx=5,
             pady=5
@@ -395,6 +406,264 @@ class GuestBooking:
         self.nights_var.set("1")
 
         self.app.refresh_all()
+
+    # ==================================================
+    # UPDATE BOOKING
+    # ==================================================
+
+    def update_booking(self):
+
+        selected = self.booking_tree.selection()
+
+        if not selected:
+            messagebox.showwarning(
+                "No Selection",
+                "Please select a booking to update."
+            )
+            return
+
+        booking_id = int(self.booking_tree.set(selected[0], "id"))
+        booking = self.app.find_booking(booking_id)
+
+        if not booking:
+            messagebox.showerror(
+                "Booking Not Found",
+                "The selected booking could not be found."
+            )
+            self.app.refresh_all()
+            return
+
+        if booking["status"] != "Reserved":
+            messagebox.showwarning(
+                "Booking Cannot Be Updated",
+                "Only reserved bookings can be updated."
+            )
+            return
+
+        current_room = self.app.find_room(booking["room_number"])
+        if not current_room:
+            messagebox.showerror(
+                "Room Not Found",
+                "The room associated with this booking does not exist."
+            )
+            return
+
+        scheduled_date = booking.get(
+            "scheduled_check_in_date",
+            date.today().isoformat()
+        )
+        try:
+            current_date = date.fromisoformat(scheduled_date)
+        except (TypeError, ValueError):
+            messagebox.showerror(
+                "Invalid Booking Date",
+                "This booking has an invalid check-in date and cannot be updated."
+            )
+            return
+
+        available_rooms = [
+            room for room in self.app.conn.data["rooms"]
+            if room["status"] == "Available"
+            or room["room_number"] == booking["room_number"]
+        ]
+        available_rooms.sort(key=lambda room: str(room["room_number"]))
+
+        room_by_label = {
+            f'{room["room_number"]} ({room["room_type"]})': room
+            for room in available_rooms
+        }
+        room_labels = list(room_by_label)
+        current_room_label = next(
+            (
+                label for label, room in room_by_label.items()
+                if room is current_room
+            ),
+            ""
+        )
+
+        update_window = tk.Toplevel(self.parent)
+        self.app.set_window_icon(update_window)
+        update_window.title("Update Booking")
+        update_window.geometry("460x390")
+        update_window.resizable(False, False)
+        update_window.transient(self.parent)
+        update_window.grab_set()
+
+        ttk.Label(
+            update_window,
+            text="Update Booking Information",
+            style="PageTitle.TLabel"
+        ).pack(anchor="w", padx=25, pady=(25, 5))
+
+        ttk.Label(
+            update_window,
+            text="Modify the guest, room and reservation details.",
+            style="Subtitle.TLabel"
+        ).pack(anchor="w", padx=25, pady=(0, 20))
+
+        form = ttk.Frame(update_window)
+        form.pack(fill="x", padx=25)
+
+        booking_id_var = tk.StringVar(
+            master=update_window,
+            value=str(booking["booking_id"])
+        )
+        ttk.Label(form, text="Booking ID").grid(
+            row=0, column=0, sticky="w", pady=8
+        )
+        ttk.Entry(
+            form,
+            state="readonly",
+            width=30,
+            textvariable=booking_id_var
+        ).grid(row=0, column=1, padx=10, sticky="w")
+
+        ttk.Label(form, text="Guest Name").grid(
+            row=1, column=0, sticky="w", pady=8
+        )
+        guest_var = tk.StringVar(
+            master=update_window,
+            value=booking["guest_name"]
+        )
+        ttk.Entry(
+            form,
+            textvariable=guest_var,
+            width=30
+        ).grid(row=1, column=1, padx=10, sticky="w")
+
+        ttk.Label(form, text="Room").grid(
+            row=2, column=0, sticky="w", pady=8
+        )
+        room_var = tk.StringVar(
+            master=update_window,
+            value=current_room_label
+        )
+        room_box = ttk.Combobox(
+            form,
+            textvariable=room_var,
+            values=room_labels,
+            state="readonly",
+            width=28
+        )
+        room_box.grid(row=2, column=1, padx=10, sticky="w")
+
+        ttk.Label(form, text="Number of Nights").grid(
+            row=3, column=0, sticky="w", pady=8
+        )
+        nights_var = tk.StringVar(
+            master=update_window,
+            value=str(booking["nights"])
+        )
+        ttk.Entry(
+            form,
+            textvariable=nights_var,
+            width=30
+        ).grid(row=3, column=1, padx=10, sticky="w")
+
+        ttk.Label(form, text="Booking Date").grid(
+            row=4, column=0, sticky="w", pady=8
+        )
+        booking_date = DateEntry(
+            form,
+            width=28,
+            date_pattern="yyyy-mm-dd",
+            background="#252525",
+            foreground="white",
+            borderwidth=2,
+            mindate=date.today(),
+            firstweekday="sunday",
+            showweeknumbers=False
+        )
+        booking_date.set_date(current_date)
+        booking_date.grid(row=4, column=1, padx=10, sticky="w")
+
+        def save_changes():
+
+            guest = guest_var.get().strip()
+            selected_room = room_by_label.get(room_var.get())
+
+            if not guest or selected_room is None:
+                messagebox.showwarning(
+                    "Missing Information",
+                    "Enter a guest name and select an available room.",
+                    parent=update_window
+                )
+                return
+
+            try:
+                nights = int(nights_var.get())
+                if nights < 1:
+                    raise ValueError
+            except ValueError:
+                messagebox.showerror(
+                    "Invalid Nights",
+                    "Number of nights must be a whole number above 0.",
+                    parent=update_window
+                )
+                return
+
+            selected_date = booking_date.get_date()
+            if selected_date < date.today():
+                messagebox.showwarning(
+                    "Invalid Booking Date",
+                    "Booking date must be today or a future date.",
+                    parent=update_window
+                )
+                return
+
+            room_number = selected_room["room_number"]
+            if room_number == booking["room_number"]:
+                if selected_room["status"] != "Reserved":
+                    messagebox.showerror(
+                        "Room Unavailable",
+                        "The room associated with this booking is no longer reserved.",
+                        parent=update_window
+                    )
+                    return
+            elif selected_room["status"] != "Available":
+                messagebox.showerror(
+                    "Room Unavailable",
+                    "Please select another available room.",
+                    parent=update_window
+                )
+                return
+
+            if room_number != booking["room_number"]:
+                if current_room["status"] == "Reserved":
+                    current_room["status"] = "Available"
+                selected_room["status"] = "Reserved"
+
+            booking["guest_name"] = guest
+            booking["room_number"] = room_number
+            booking["room_type"] = selected_room["room_type"]
+            booking["nights"] = nights
+            booking["total_cost"] = selected_room["nightly_rate"] * nights
+            booking["scheduled_check_in_date"] = selected_date.isoformat()
+
+            self.app.conn.commit()
+            update_window.destroy()
+            self.app.refresh_all()
+
+            messagebox.showinfo(
+                "Success",
+                f"Booking {booking_id_var.get()} updated successfully."
+            )
+
+        button_frame = ttk.Frame(update_window)
+        button_frame.pack(fill="x", padx=25, pady=25)
+
+        ttk.Button(
+            button_frame,
+            text="Save Changes",
+            style="Accent.TButton",
+            command=save_changes
+        ).pack(side="left", padx=(0, 10))
+
+        ttk.Button(
+            button_frame,
+            text="Cancel",
+            command=update_window.destroy
+        ).pack(side="left")
 
     # ==================================================
     # REFRESH BOOKING ROOM OPTIONS

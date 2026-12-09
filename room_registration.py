@@ -96,6 +96,7 @@ class RoomRegistration:
             textvariable=self.room_type_var,
             values=list(self.ROOM_RATES.keys()),
             state="readonly",
+            style="RoomType.TCombobox",
             width=18
         )
 
@@ -123,6 +124,7 @@ class RoomRegistration:
             form,
             textvariable=self.rate_var,
             width=20,
+            style="NightlyRate.TEntry",
             state="readonly"
         )
 
@@ -330,6 +332,7 @@ class RoomRegistration:
         # -------------------- POPUP WINDOW --------------------
 
         update_window = tk.Toplevel(self.parent)
+        self.app.set_window_icon(update_window)
 
         update_window.title("Update Room")
         update_window.geometry("450x370")
@@ -419,6 +422,7 @@ class RoomRegistration:
             textvariable=room_type_var,
             values=list(self.ROOM_RATES.keys()),
             state="readonly",
+            style="RoomType.TCombobox",
             width=25
         )
 
@@ -449,6 +453,7 @@ class RoomRegistration:
             form,
             textvariable=rate_var,
             state="readonly",
+            style="NightlyRate.TEntry",
             width=28
         ).grid(
             row=2,
