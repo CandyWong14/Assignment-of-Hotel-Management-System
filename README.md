@@ -1,1 +1,1 @@
-# Hotel-Management-System21
+# Assignment-of-Hotel-Management-System
