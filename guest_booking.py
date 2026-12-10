@@ -7,7 +7,6 @@ from tkcalendar import DateEntry
 
 from config import FONT
 
-
 class GuestBooking:
 
     def __init__(self, parent, app):

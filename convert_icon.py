@@ -1,4 +1,3 @@
-
 from PIL import Image
 
 img = Image.open("download(1).jpeg")

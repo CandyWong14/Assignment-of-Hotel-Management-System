@@ -9,7 +9,6 @@ from config import (
     FONT
 )
 
-
 class RoomAvailability:
 
     def __init__(self, parent, app):

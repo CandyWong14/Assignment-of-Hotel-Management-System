@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -8,7 +7,6 @@ from config import (
     MUTED_COLOR,
     FONT
 )
-
 
 class RoomRegistration:
 

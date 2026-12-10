@@ -1,9 +1,7 @@
-
 import tkinter as tk
 from tkinter import messagebox
 import json
 import os
-
 
 # ==============================
 # USER CLASS
@@ -18,7 +16,6 @@ class User:
 
     def check_password(self, password):
         return self.password == password
-
 
 # ==============================
 # LOGIN PAGE CLASS

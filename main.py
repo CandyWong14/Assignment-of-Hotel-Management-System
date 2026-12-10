@@ -25,7 +25,6 @@ from guest_booking import GuestBooking
 from check_in_out import CheckInOut
 from hotel_reports import HotelReports
 
-
 # ==================================================
 # HOTEL MANAGEMENT APPLICATION
 # ==================================================
@@ -713,7 +712,6 @@ def start_application():
         root.mainloop()
     else:
         root.destroy()
-
 
 if __name__ == "__main__":
     start_application()

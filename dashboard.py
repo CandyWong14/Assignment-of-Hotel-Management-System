@@ -1,4 +1,3 @@
-
 import tkinter as tk
 
 from config import (
@@ -11,7 +10,6 @@ from config import (
     TEXT_COLOR,
     FONT
 )
-
 
 class Dashboard:
 
