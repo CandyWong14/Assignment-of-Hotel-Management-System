@@ -87,6 +87,11 @@ class HotelManagementApp:
         )
 
         style.configure(
+            "Card.TFrame",
+            background=CARD_COLOR
+        )
+
+        style.configure(
             "TLabel",
             background=BG_COLOR,
             foreground=TEXT_COLOR,
@@ -123,6 +128,25 @@ class HotelManagementApp:
 
         style.map(
             "Accent.TButton",
+            background=[
+                ("active", LIGHT_GOLD),
+                ("pressed", GOLD_COLOR)
+            ],
+            foreground=[
+                ("active", TEXT_COLOR)
+            ]
+        )
+
+        style.configure(
+            "SearchIcon.TButton",
+            background=GOLD_COLOR,
+            foreground="#FFFFFF",
+            font=(FONT, 18),
+            padding=(5, 3)
+        )
+
+        style.map(
+            "SearchIcon.TButton",
             background=[
                 ("active", LIGHT_GOLD),
                 ("pressed", GOLD_COLOR)

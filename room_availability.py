@@ -92,35 +92,7 @@ class RoomAvailability:
             value.pack(anchor="w", pady=(9, 0))
             self.summary_values[key] = value
 
-        # ==============================
-        # SEARCH ROOM
-        # ==============================
-
-        search_frame = ttk.Frame(self.parent)
-        search_frame.pack(fill="x", pady=(0, 12))
-
-        ttk.Label(
-            search_frame,
-            text="Search Room Number:"
-        ).pack(side="left", padx=(0, 8))
-
         self.search_var = tk.StringVar()
-        self.applied_search_text = ""
-
-        search_entry = ttk.Entry(
-            search_frame,
-            textvariable=self.search_var,
-            width=25
-        )
-
-        search_entry.pack(side="left", padx=(0, 8))
-
-        ttk.Button(
-            search_frame,
-            text="Search",
-            style="Accent.TButton",
-            command=self.search_rooms
-        ).pack(side="left")
 
         # ==============================
         # FILTERS
@@ -132,10 +104,26 @@ class RoomAvailability:
         self.availability_status_var = tk.StringVar(value="All")
         self.availability_type_var = tk.StringVar(value="All")
 
-        ttk.Label(
+        self.search_button = ttk.Button(
+            filters,
+            text="🔍",
+            width=2,
+            style="SearchIcon.TButton",
+            command=self.toggle_search
+        )
+        self.search_button.pack(side="right", padx=(8, 0))
+
+        self.search_entry = ttk.Entry(
+            filters,
+            textvariable=self.search_var,
+            width=16
+        )
+
+        self.status_label = ttk.Label(
             filters,
             text="Filter by Status:"
-        ).pack(side="left", padx=(0, 5))
+        )
+        self.status_label.pack(side="left", padx=(0, 5))
 
         status_box = ttk.Combobox(
             filters,
@@ -202,34 +190,40 @@ class RoomAvailability:
             (160, 200, 200, 180)
         )
 
+        self.search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_availability()
+        )
+
         # Load rooms when page opens
         self.refresh_availability()
 
-    # ==============================
-    # SEARCH ROOMS
-    # ==============================
+    def toggle_search(self):
 
-    def search_rooms(self):
-
-        search_text = self.search_var.get().strip()
-
-        if search_text and (len(search_text) != 3 or not search_text.isdigit()):
-            messagebox.showwarning(
-                "Invalid Room Number",
-                "Please enter a room number using exactly 3 digits."
-            )
+        if self.search_entry.winfo_manager():
+            self.search_var.set("")
+            self.search_entry.pack_forget()
+            self.search_button.configure(text="🔍")
             return
 
-        self.applied_search_text = search_text
+        self.search_entry.pack(
+            side="right",
+            padx=(0, 8)
+        )
+        self.search_button.configure(text="×")
+        self.search_entry.focus_set()
+
+    # ==============================
+    # APPLY FILTERS
+    # ==============================
+
+    def apply_filters(self):
         self.refresh_availability()
 
-        if search_text and not any(
-            str(room["room_number"]).strip() == search_text
-            for room in self.app.conn.data["rooms"]
-        ):
-            messagebox.showwarning(
-                "Room Not Found",
-                f"Room number {search_text} was not found."
+        if not self.availability_tree.get_children():
+            messagebox.showerror(
+                "No Rooms Found",
+                "No rooms match the selected filters."
             )
 
     # ==============================
@@ -265,16 +259,6 @@ class RoomAvailability:
     # REFRESH AVAILABILITY
     # ==============================
 
-    def apply_filters(self):
-
-        self.refresh_availability()
-
-        if not self.availability_tree.get_children():
-            messagebox.showerror(
-                "No Rooms Found",
-                "No rooms match the selected filters."
-            )
-
     def refresh_availability(self):
 
         # Clear existing table
@@ -285,16 +269,23 @@ class RoomAvailability:
 
         selected_status = self.availability_status_var.get()
         selected_type = self.availability_type_var.get()
-        search_text = self.applied_search_text
+        search_text = self.search_var.get().strip().casefold()
 
         matched_rooms = []
 
         for room in rooms:
 
-            # Search by Room Number
-            if search_text and search_text not in str(
-                room["room_number"]
-            ).lower():
+            searchable_values = (
+                str(room["room_number"]),
+                str(room["room_type"]),
+                f'{room["nightly_rate"]:.2f}',
+                str(room["status"])
+            )
+
+            if search_text and not any(
+                search_text in value.casefold()
+                for value in searchable_values
+            ):
                 continue
 
             # Filter by Status
@@ -340,8 +331,6 @@ class RoomAvailability:
 
     def clear_filters(self):
 
-        self.search_var.set("")
-        self.applied_search_text = ""
         self.availability_status_var.set("All")
         self.availability_type_var.set("All")
 

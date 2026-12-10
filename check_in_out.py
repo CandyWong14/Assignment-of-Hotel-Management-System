@@ -92,6 +92,22 @@ class CheckInOut:
         )
         booking_widths = (100, 75, 140, 65, 100, 60, 110, 145, 145, 85)
 
+        self.check_search_var = tk.StringVar()
+        self.history_search_var = tk.StringVar()
+
+        self.check_search_button, self.check_search_entry = (
+            self.create_search_controls(
+                self.records_page,
+                self.check_search_var
+            )
+        )
+        self.history_search_button, self.history_search_entry = (
+            self.create_search_controls(
+                self.history_page,
+                self.history_search_var
+            )
+        )
+
         self.check_tree = self.app.create_tree(
             self.records_page,
             booking_columns,
@@ -136,6 +152,54 @@ class CheckInOut:
         ).pack(side="left")
 
         # Date Information
+
+    def create_search_controls(self, parent, search_var):
+
+        search_frame = ttk.Frame(parent)
+        search_frame.pack(fill="x", pady=(5, 0))
+
+        search_button = ttk.Button(
+            search_frame,
+            text="🔍",
+            width=2,
+            style="SearchIcon.TButton"
+        )
+        search_button.pack(side="right", padx=(8, 0))
+
+        search_entry = ttk.Entry(
+            search_frame,
+            textvariable=search_var,
+            width=16
+        )
+
+        search_button.configure(
+            command=lambda: self.toggle_table_search(
+                search_var,
+                search_entry,
+                search_button
+            )
+        )
+        search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_check_tree()
+        )
+
+        return search_button, search_entry
+
+    def toggle_table_search(self, search_var, search_entry, search_button):
+
+        if search_entry.winfo_manager():
+            search_var.set("")
+            search_entry.pack_forget()
+            search_button.configure(text="🔍")
+            return
+
+        search_entry.pack(
+            side="right",
+            padx=(0, 8)
+        )
+        search_button.configure(text="×")
+        search_entry.focus_set()
 
     def update_current_time(self):
 
@@ -353,19 +417,30 @@ class CheckInOut:
             if room_type is None and room:
                 room_type = room["room_type"]
 
-            target_tree.insert(
-                "",
-                "end",
-                values=(
-                    booking.get("scheduled_check_in_date", ""),
-                    booking["booking_id"],
-                    booking["guest_name"],
-                    booking["room_number"],
-                    room_type or "",
-                    booking["nights"],
-                    f'{booking["total_cost"]:.2f}',
-                    check_in_datetime,
-                    check_out_datetime,
-                    booking["status"]
-                )
+            values = (
+                booking.get("scheduled_check_in_date", ""),
+                booking["booking_id"],
+                booking["guest_name"],
+                booking["room_number"],
+                room_type or "",
+                booking["nights"],
+                f'{booking["total_cost"]:.2f}',
+                check_in_datetime,
+                check_out_datetime,
+                booking["status"]
             )
+
+            search_var = (
+                self.check_search_var
+                if target_tree is self.check_tree
+                else self.history_search_var
+            )
+            search_text = search_var.get().strip().casefold()
+
+            if search_text and not any(
+                search_text in str(value).casefold()
+                for value in values
+            ):
+                continue
+
+            target_tree.insert("", "end", values=values)

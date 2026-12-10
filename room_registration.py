@@ -135,16 +135,18 @@ class RoomRegistration:
 
         # -------------------- FORM BUTTONS --------------------
 
-        button_frame = ttk.Frame(form)
+        self.room_search_var = tk.StringVar()
+        button_frame = ttk.Frame(form, style="Card.TFrame")
 
         button_frame.grid(
             row=2,
             column=0,
             columnspan=3,
-            sticky="w",
+            sticky="ew",
             padx=5,
             pady=(12, 0)
         )
+        form.columnconfigure(2, weight=1)
 
         ttk.Button(
             button_frame,
@@ -170,6 +172,21 @@ class RoomRegistration:
             text="Clear",
             command=self.clear_room_form
         ).pack(side="left", padx=5)
+
+        self.room_search_button = ttk.Button(
+            button_frame,
+            text="🔍",
+            width=2,
+            style="SearchIcon.TButton",
+            command=self.toggle_room_search
+        )
+        self.room_search_button.pack(side="right", padx=(8, 0))
+
+        self.room_search_entry = ttk.Entry(
+            button_frame,
+            textvariable=self.room_search_var,
+            width=16
+        )
 
         # -------------------- ROOM LIST --------------------
 
@@ -243,7 +260,27 @@ class RoomRegistration:
             self.on_room_select
         )
 
+        self.room_search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_room_tree()
+        )
+
         self.refresh_room_tree()
+
+    def toggle_room_search(self):
+
+        if self.room_search_entry.winfo_manager():
+            self.room_search_var.set("")
+            self.room_search_entry.pack_forget()
+            self.room_search_button.configure(text="🔍")
+            return
+
+        self.room_search_entry.pack(
+            side="right",
+            padx=(0, 8)
+        )
+        self.room_search_button.configure(text="×")
+        self.room_search_entry.focus_set()
 
     # -------------------- UPDATE NIGHTLY RATE --------------------
 
@@ -657,17 +694,25 @@ class RoomRegistration:
             rooms,
             key=lambda room: str(room["room_number"])
         )
+        search_text = self.room_search_var.get().strip().casefold()
 
         for room in rooms:
 
             room_number = str(room["room_number"])
+            values = (
+                room_number,
+                room["room_type"],
+                f"{float(room['nightly_rate']):.2f}"
+            )
+
+            if search_text and not any(
+                search_text in str(value).casefold()
+                for value in values
+            ):
+                continue
 
             self.room_tree.insert(
                 "",
                 "end",
-                values=(
-                    room_number,
-                    room["room_type"],
-                    f"{float(room['nightly_rate']):.2f}"
-                )
+                values=values
             )

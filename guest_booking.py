@@ -203,11 +203,31 @@ class GuestBooking:
 
         # -------------------- BOOKING RECORDS --------------------
 
+        records_header = ttk.Frame(self.parent)
+        records_header.pack(fill="x", pady=(20, 10))
+
         ttk.Label(
-            self.parent,
+            records_header,
             text="Booking Records",
             style="PageTitle.TLabel"
-        ).pack(anchor="w", pady=(20, 10))
+        ).pack(side="left")
+
+        self.booking_search_var = tk.StringVar()
+
+        self.booking_search_button = ttk.Button(
+            records_header,
+            text="🔍",
+            width=2,
+            style="SearchIcon.TButton",
+            command=self.toggle_booking_search
+        )
+        self.booking_search_button.pack(side="right", padx=(8, 0))
+
+        self.booking_search_entry = ttk.Entry(
+            records_header,
+            textvariable=self.booking_search_var,
+            width=16
+        )
 
         self.booking_tree = self.app.create_tree(
             self.parent,
@@ -233,6 +253,26 @@ class GuestBooking:
             ),
             (110, 90, 150, 80, 100, 70, 130, 100)
         )
+
+        self.booking_search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_booking_tree()
+        )
+
+    def toggle_booking_search(self):
+
+        if self.booking_search_entry.winfo_manager():
+            self.booking_search_var.set("")
+            self.booking_search_entry.pack_forget()
+            self.booking_search_button.configure(text="🔍")
+            return
+
+        self.booking_search_entry.pack(
+            side="right",
+            padx=(0, 8)
+        )
+        self.booking_search_button.configure(text="×")
+        self.booking_search_entry.focus_set()
 
     def handle_booking_calendar_focus_out(self, _event=None):
 
@@ -711,6 +751,7 @@ class GuestBooking:
             key=lambda booking: booking.get("scheduled_check_in_date", ""),
             reverse=True
         )
+        search_text = self.booking_search_var.get().strip().casefold()
 
         for booking in bookings:
             room = self.app.find_room(booking["room_number"])
@@ -719,17 +760,25 @@ class GuestBooking:
             if room_type is None and room:
                 room_type = room["room_type"]
 
+            values = (
+                booking.get("scheduled_check_in_date", ""),
+                booking["booking_id"],
+                booking["guest_name"],
+                booking["room_number"],
+                room_type or "",
+                booking["nights"],
+                f'{float(booking["total_cost"]):.2f}',
+                booking["status"]
+            )
+
+            if search_text and not any(
+                search_text in str(value).casefold()
+                for value in values
+            ):
+                continue
+
             self.booking_tree.insert(
                 "",
                 "end",
-                values=(
-                    booking.get("scheduled_check_in_date", ""),
-                    booking["booking_id"],
-                    booking["guest_name"],
-                    booking["room_number"],
-                    room_type or "",
-                    booking["nights"],
-                    f'{float(booking["total_cost"]):.2f}',
-                    booking["status"]
-                )
+                values=values
             )
