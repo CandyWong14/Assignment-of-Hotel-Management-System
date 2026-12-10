@@ -1,0 +1,370 @@
+{
+    "rooms": [
+        {
+            "room_number": "101",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "201",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "102",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "103",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Available"
+        },
+        {
+            "room_number": "202",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "203",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "301",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Occupied"
+        },
+        {
+            "room_number": "303",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Available"
+        },
+        {
+            "room_number": "401",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "402",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "403",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Occupied"
+        },
+        {
+            "room_number": "104",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Available"
+        },
+        {
+            "room_number": "105",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Available"
+        },
+        {
+            "room_number": "204",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "205",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "304",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Available"
+        },
+        {
+            "room_number": "305",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Available"
+        },
+        {
+            "room_number": "404",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Available"
+        },
+        {
+            "room_number": "405",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Available"
+        },
+        {
+            "room_number": "302",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Available"
+        }
+    ],
+    "bookings": [
+        {
+            "booking_id": 583741,
+            "guest_name": "Jason Lim",
+            "room_number": "101",
+            "room_type": "Single",
+            "nights": 2,
+            "total_cost": 240,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-01-15",
+            "check_in_date": "15/01/2026",
+            "check_in_time": "14:23:11",
+            "check_out_date": "17/01/2026",
+            "check_out_time": "10:47:52"
+        },
+        {
+            "booking_id": 624890,
+            "guest_name": "Sarah Tan",
+            "room_number": "103",
+            "room_type": "Single",
+            "nights": 3,
+            "total_cost": 360,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-02-06",
+            "check_in_date": "06/02/2026",
+            "check_in_time": "15:12:44",
+            "check_out_date": "09/02/2026",
+            "check_out_time": "11:16:30"
+        },
+        {
+            "booking_id": 751263,
+            "guest_name": "Michael Wong",
+            "room_number": "105",
+            "room_type": "Single",
+            "nights": 1,
+            "total_cost": 120,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-03-10",
+            "check_in_date": "10/03/2026",
+            "check_in_time": "13:55:28",
+            "check_out_date": "11/03/2026",
+            "check_out_time": "10:22:39"
+        },
+        {
+            "booking_id": 892174,
+            "guest_name": "Emily Lee",
+            "room_number": "201",
+            "room_type": "Double",
+            "nights": 4,
+            "total_cost": 720,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-04-02",
+            "check_in_date": "02/04/2026",
+            "check_in_time": "14:41:02",
+            "check_out_date": "06/04/2026",
+            "check_out_time": "11:05:18"
+        },
+        {
+            "booking_id": 438615,
+            "guest_name": "Daniel Ng",
+            "room_number": "203",
+            "room_type": "Double",
+            "nights": 2,
+            "total_cost": 360,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-05-18",
+            "check_in_date": "18/05/2026",
+            "check_in_time": "15:07:41",
+            "check_out_date": "20/05/2026",
+            "check_out_time": "10:54:26"
+        },
+        {
+            "booking_id": 317592,
+            "guest_name": "Chloe Goh",
+            "room_number": "205",
+            "room_type": "Double",
+            "nights": 3,
+            "total_cost": 540,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-06-12",
+            "check_in_date": "12/06/2026",
+            "check_in_time": "14:36:55",
+            "check_out_date": "15/06/2026",
+            "check_out_time": "11:11:48"
+        },
+        {
+            "booking_id": 574826,
+            "guest_name": "Ryan Ong",
+            "room_number": "301",
+            "room_type": "Deluxe",
+            "nights": 2,
+            "total_cost": 500,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-07-05",
+            "check_in_date": "05/07/2026",
+            "check_in_time": "14:10:33",
+            "check_out_date": "07/07/2026",
+            "check_out_time": "11:23:57"
+        },
+        {
+            "booking_id": 705491,
+            "guest_name": "Amanda Yap",
+            "room_number": "303",
+            "room_type": "Deluxe",
+            "nights": 5,
+            "total_cost": 1250,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-08-01",
+            "check_in_date": "01/08/2026",
+            "check_in_time": "15:18:06",
+            "check_out_date": "06/08/2026",
+            "check_out_time": "10:42:20"
+        },
+        {
+            "booking_id": 864152,
+            "guest_name": "Kevin Teo",
+            "room_number": "305",
+            "room_type": "Deluxe",
+            "nights": 3,
+            "total_cost": 750,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-09-09",
+            "check_in_date": "09/09/2026",
+            "check_in_time": "14:58:14",
+            "check_out_date": "12/09/2026",
+            "check_out_time": "11:14:06"
+        },
+        {
+            "booking_id": 416837,
+            "guest_name": "Jasmine Low",
+            "room_number": "401",
+            "room_type": "Suite",
+            "nights": 2,
+            "total_cost": 700,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-10-03",
+            "check_in_date": "03/10/2026",
+            "check_in_time": "15:01:49",
+            "check_out_date": "05/10/2026",
+            "check_out_time": "10:39:31"
+        },
+        {
+            "booking_id": 941725,
+            "guest_name": "Ethan Chan",
+            "room_number": "102",
+            "room_type": "Single",
+            "nights": 2,
+            "total_cost": 240,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-03-21"
+        },
+        {
+            "booking_id": 662814,
+            "guest_name": "Olivia Tan",
+            "room_number": "202",
+            "room_type": "Double",
+            "nights": 3,
+            "total_cost": 480,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-04-16"
+        },
+        {
+            "booking_id": 538291,
+            "guest_name": "Aaron Foo",
+            "room_number": "302",
+            "room_type": "Deluxe",
+            "nights": 2,
+            "total_cost": 500,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-06-25"
+        },
+        {
+            "booking_id": 789164,
+            "guest_name": "Grace Lim",
+            "room_number": "402",
+            "room_type": "Suite",
+            "nights": 1,
+            "total_cost": 350,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-08-18"
+        },
+        {
+            "booking_id": 275643,
+            "guest_name": "Nicholas Tan",
+            "room_number": "404",
+            "room_type": "Suite",
+            "nights": 4,
+            "total_cost": 1400,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-09-27"
+        },
+        {
+            "booking_id": 242033,
+            "guest_name": "Candy",
+            "room_number": "301",
+            "room_type": "Deluxe",
+            "nights": 3,
+            "total_cost": 750,
+            "status": "Checked In",
+            "scheduled_check_in_date": "2026-12-10",
+            "check_in_date": "10/12/2026",
+            "check_in_time": "15:00:02"
+        },
+        {
+            "booking_id": 190819,
+            "guest_name": "Shan Qi",
+            "room_number": "401",
+            "room_type": "Suite",
+            "nights": 3,
+            "total_cost": 1050,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-18"
+        },
+        {
+            "booking_id": 303755,
+            "guest_name": "B",
+            "room_number": "402",
+            "room_type": "Suite",
+            "nights": 3,
+            "total_cost": 1050,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-12"
+        },
+        {
+            "booking_id": 336716,
+            "guest_name": "Lee",
+            "room_number": "403",
+            "room_type": "Suite",
+            "nights": 30,
+            "total_cost": 10500,
+            "status": "Checked In",
+            "scheduled_check_in_date": "2026-12-10",
+            "check_in_date": "10/12/2026",
+            "check_in_time": "15:18:56"
+        },
+        {
+            "booking_id": 950385,
+            "guest_name": "Hui",
+            "room_number": "102",
+            "room_type": "Single",
+            "nights": 7,
+            "total_cost": 840,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11"
+        }
+    ]
+}
