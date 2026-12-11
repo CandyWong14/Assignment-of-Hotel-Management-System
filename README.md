@@ -111,7 +111,21 @@ Alternatively, download the repository as a ZIP file and extract it.
 3.  Select the extracted project folder.
 4.  Open the VS Code terminal.
 
-### 3. Check Python Installation
+### 3. Install Required Package
+
+Install `tkcalendar` using pip:
+
+```bash
+pip install tkcalendar
+```
+
+If `pip` does not work on Windows, try:
+
+```bash
+py -m pip install tkcalendar
+```
+
+### 4. Check Python Installation
 
 Run the following command in the terminal:
 
