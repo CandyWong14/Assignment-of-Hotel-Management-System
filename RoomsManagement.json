@@ -235,6 +235,90 @@
             "balance_due": 180,
             "payment_method": "QR Code",
             "payments": []
+        },
+        {
+            "booking_id": 356619,
+            "guest_name": "Jack",
+            "room_number": "102",
+            "room_type": "Single",
+            "nights": 1,
+            "total_cost": 120,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-12-12",
+            "payment_status": "Paid",
+            "amount_paid": 120.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 120.0,
+                    "date": "2026-12-12",
+                    "method": "QR Code"
+                }
+            ],
+            "check_in_date": "12/12/2026",
+            "check_in_time": "03:05:51",
+            "check_out_date": "12/12/2026",
+            "check_out_time": "03:05:54"
+        },
+        {
+            "booking_id": 948339,
+            "guest_name": "Jill",
+            "room_number": "302",
+            "room_type": "Deluxe",
+            "nights": 6,
+            "total_cost": 1500,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-12-12",
+            "payment_status": "Returned",
+            "amount_paid": 1500.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 1500.0,
+                    "date": "2026-12-12",
+                    "method": "QR Code"
+                }
+            ],
+            "return_status": "Returned",
+            "return_amount": 1500.0,
+            "return_requested_date": "2026-12-12",
+            "return_date": "2026-12-12",
+            "returns": [
+                {
+                    "amount": 1500.0,
+                    "date": "2026-12-12"
+                }
+            ]
+        },
+        {
+            "booking_id": 352929,
+            "guest_name": "Too",
+            "room_number": "303",
+            "room_type": "Deluxe",
+            "nights": 2,
+            "total_cost": 500,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-12-12",
+            "payment_status": "Paid",
+            "amount_paid": 500.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 500.0,
+                    "date": "2026-12-12",
+                    "method": "QR Code"
+                }
+            ],
+            "check_in_date": "12/12/2026",
+            "check_in_time": "03:34:32",
+            "check_out_date": "12/12/2026",
+            "check_out_time": "03:36:49"
         }
     ]
 }
