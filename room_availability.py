@@ -4,11 +4,11 @@ from tkinter import ttk, messagebox
 from config import (
     BG_COLOR,
     BORDER_COLOR,
-    MUTED_COLOR,
     FONT,
     configure_status_tags,
     status_tags
 )
+from search_placeholder import SearchPlaceholder
 
 class RoomAvailability:
 
@@ -119,22 +119,20 @@ class RoomAvailability:
         self.search_button = ttk.Button(
             filters,
             text="🔍 Search",
-            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_search
         )
         self.search_button.pack(side="right", padx=(8, 0))
 
-        self.search_hint = ttk.Label(
-            filters,
-            text="Try: 101, Double, Available",
-            foreground=MUTED_COLOR
-        )
-
         self.search_entry = ttk.Entry(
             filters,
             textvariable=self.search_var,
             width=18
+        )
+        self.search_placeholder = SearchPlaceholder(
+            self.search_entry,
+            self.search_var,
+            "Try: 101, Double, Available"
         )
 
         self.status_label = ttk.Label(
@@ -221,21 +219,18 @@ class RoomAvailability:
     def toggle_search(self):
 
         if self.search_entry.winfo_manager():
+            self.search_placeholder.clear()
             self.search_var.set("")
             self.search_entry.pack_forget()
-            self.search_hint.pack_forget()
             self.search_button.configure(text="🔍 Search")
             return
 
-        self.search_hint.pack(
-            side="right",
-            padx=(0, 8)
-        )
         self.search_entry.pack(
             side="right",
             padx=(0, 8)
         )
         self.search_button.configure(text="×")
+        self.search_placeholder.show()
         self.search_entry.focus_set()
 
     # ==============================
@@ -294,7 +289,7 @@ class RoomAvailability:
 
         selected_status = self.availability_status_var.get()
         selected_type = self.availability_type_var.get()
-        search_text = self.search_var.get().strip().casefold()
+        search_text = self.search_placeholder.filter_value()
 
         matched_rooms = []
 

@@ -153,6 +153,8 @@ class HotelReports:
             self.monthly_date_group,
             width=12,
             date_pattern="yyyy-mm-dd",
+            firstweekday="sunday",
+            showweeknumbers=False,
             mindate=today.date(),
             state="readonly"
         )

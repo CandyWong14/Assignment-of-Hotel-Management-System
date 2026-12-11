@@ -18,11 +18,11 @@ from reportlab.platypus import (
 
 from config import (
     FONT,
-    MUTED_COLOR,
     configure_status_tags,
     status_tags
 )
 from payment import BookingPayment
+from search_placeholder import SearchPlaceholder
 
 
 class CheckInOut:
@@ -118,14 +118,22 @@ class CheckInOut:
         self.check_search_var = tk.StringVar()
         self.history_search_var = tk.StringVar()
 
-        self.check_search_button, self.check_search_entry = (
+        (
+            self.check_search_button,
+            self.check_search_entry,
+            self.check_search_placeholder
+        ) = (
             self.create_search_controls(
                 self.records_page,
                 self.check_search_var,
                 "Try: Ali, B001, 101, Reserved, Payment Pending"
             )
         )
-        self.history_search_button, self.history_search_entry = (
+        (
+            self.history_search_button,
+            self.history_search_entry,
+            self.history_search_placeholder
+        ) = (
             self.create_search_controls(
                 self.history_page,
                 self.history_search_var,
@@ -198,21 +206,19 @@ class CheckInOut:
         search_button = ttk.Button(
             search_frame,
             text="🔍 Search",
-            width=10,
             style="SearchIcon.TButton"
         )
         search_button.pack(side="right", padx=(8, 0))
-
-        search_hint = ttk.Label(
-            search_frame,
-            text=hint_text,
-            foreground=MUTED_COLOR
-        )
 
         search_entry = ttk.Entry(
             search_frame,
             textvariable=search_var,
             width=18
+        )
+        placeholder = SearchPlaceholder(
+            search_entry,
+            search_var,
+            hint_text
         )
 
         search_button.configure(
@@ -220,7 +226,7 @@ class CheckInOut:
                 search_var,
                 search_entry,
                 search_button,
-                search_hint
+                placeholder
             )
         )
         search_var.trace_add(
@@ -228,32 +234,29 @@ class CheckInOut:
             lambda *_: self.refresh_check_tree()
         )
 
-        return search_button, search_entry
+        return search_button, search_entry, placeholder
 
     def toggle_table_search(
         self,
         search_var,
         search_entry,
         search_button,
-        search_hint
+        placeholder
     ):
 
         if search_entry.winfo_manager():
+            placeholder.clear()
             search_var.set("")
             search_entry.pack_forget()
-            search_hint.pack_forget()
             search_button.configure(text="🔍 Search")
             return
 
-        search_hint.pack(
-            side="right",
-            padx=(0, 8)
-        )
         search_entry.pack(
             side="right",
             padx=(0, 8)
         )
         search_button.configure(text="×")
+        placeholder.show()
         search_entry.focus_set()
 
     def update_current_time(self):
@@ -417,11 +420,28 @@ class CheckInOut:
         if not confirm:
             return
 
+        final_confirm = messagebox.askyesno(
+            "Final Confirmation",
+            f"Cancel reservation {booking['booking_id']} for "
+            f"{booking['guest_name']} in room {booking['room_number']}?"
+        )
+
+        if not final_confirm:
+            return
+
         room = self.app.find_room(
             booking["room_number"]
         )
 
+        payment_summary = BookingPayment.get_payment_summary(booking)
         booking["status"] = "Cancelled"
+
+        if payment_summary["payment_status"] == "Paid":
+            booking["return_status"] = "Pending"
+            booking["return_amount"] = payment_summary["amount_paid"]
+            booking["return_requested_date"] = (
+                datetime.now().date().isoformat()
+            )
 
         if room and room["status"] == "Reserved":
             room["status"] = "Available"
@@ -430,7 +450,12 @@ class CheckInOut:
 
         messagebox.showinfo(
             "Reservation Cancelled",
-            "The reservation has been cancelled successfully."
+            (
+                "The reservation has been cancelled successfully. "
+                "The payment return is pending staff confirmation."
+                if payment_summary["payment_status"] == "Paid"
+                else "The reservation has been cancelled successfully."
+            )
         )
 
         self.app.refresh_all()
@@ -497,12 +522,12 @@ class CheckInOut:
                 booking["status"]
             )
 
-            search_var = (
-                self.check_search_var
+            search_placeholder = (
+                self.check_search_placeholder
                 if target_tree is self.check_tree
-                else self.history_search_var
+                else self.history_search_placeholder
             )
-            search_text = search_var.get().strip().casefold()
+            search_text = search_placeholder.filter_value()
 
             if search_text and not any(
                 search_text in str(value).casefold()

@@ -8,11 +8,11 @@ from tkcalendar import DateEntry
 from config import (
     BG_COLOR,
     FONT,
-    MUTED_COLOR,
     configure_status_tags,
     status_tags
 )
 from payment import BookingPayment
+from search_placeholder import SearchPlaceholder
 
 class GuestBooking:
 
@@ -81,7 +81,7 @@ class GuestBooking:
 
         ttk.Label(
             form,
-            text="Available Room Type"
+            text="Available Room Type (per night)"
         ).grid(
             row=0, column=1,
             sticky="w", padx=5, pady=5
@@ -91,7 +91,7 @@ class GuestBooking:
             form,
             textvariable=self.booking_room_type_var,
             state="readonly",
-            width=18
+            width=24
         )
 
         self.booking_room_box.grid(
@@ -221,22 +221,20 @@ class GuestBooking:
         self.booking_search_button = ttk.Button(
             records_header,
             text="🔍 Search",
-            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_booking_search
         )
         self.booking_search_button.pack(side="right", padx=(8, 0))
 
-        self.booking_search_hint = ttk.Label(
-            records_header,
-            text="Try: Ali, B001, 101, Suite",
-            foreground=MUTED_COLOR
-        )
-
         self.booking_search_entry = ttk.Entry(
             records_header,
             textvariable=self.booking_search_var,
             width=18
+        )
+        self.booking_search_placeholder = SearchPlaceholder(
+            self.booking_search_entry,
+            self.booking_search_var,
+            "Try: Ali, B001, 101, Suite"
         )
 
         self.booking_tree = self.app.create_tree(
@@ -275,21 +273,18 @@ class GuestBooking:
     def toggle_booking_search(self):
 
         if self.booking_search_entry.winfo_manager():
+            self.booking_search_placeholder.clear()
             self.booking_search_var.set("")
             self.booking_search_entry.pack_forget()
-            self.booking_search_hint.pack_forget()
             self.booking_search_button.configure(text="🔍 Search")
             return
 
-        self.booking_search_hint.pack(
-            side="right",
-            padx=(0, 8)
-        )
         self.booking_search_entry.pack(
             side="right",
             padx=(0, 8)
         )
         self.booking_search_button.configure(text="×")
+        self.booking_search_placeholder.show()
         self.booking_search_entry.focus_set()
 
     def handle_booking_calendar_focus_out(self, _event=None):
@@ -701,6 +696,23 @@ class GuestBooking:
                 )
                 return
 
+            updated_total = selected_room["nightly_rate"] * nights
+            if (
+                BookingPayment.get_payment_summary(booking)["payment_status"]
+                == "Paid"
+                and round(float(updated_total), 2)
+                != round(float(booking["total_cost"]), 2)
+            ):
+                messagebox.showwarning(
+                    "Price Change Not Allowed",
+                    (
+                        "A paid booking can only be updated if its total "
+                        f"remains RM {float(booking['total_cost']):.2f}."
+                    ),
+                    parent=update_window
+                )
+                return
+
             if room_number != booking["room_number"]:
                 if current_room["status"] == "Reserved":
                     current_room["status"] = "Available"
@@ -710,7 +722,6 @@ class GuestBooking:
             booking["room_number"] = room_number
             booking["room_type"] = selected_room["room_type"]
             booking["nights"] = nights
-            updated_total = selected_room["nightly_rate"] * nights
             booking["total_cost"] = updated_total
             amount_paid = round(float(booking.get("amount_paid", 0)), 2)
             balance_due = max(0, round(updated_total - amount_paid, 2))
@@ -770,8 +781,12 @@ class GuestBooking:
         self.available_room_by_type = {}
 
         for room in available_rooms:
+            room_type_label = (
+                f'{room["room_type"]} - '
+                f'RM {float(room["nightly_rate"]):.2f}'
+            )
             self.available_room_by_type.setdefault(
-                room["room_type"],
+                room_type_label,
                 room["room_number"]
             )
 
@@ -799,7 +814,7 @@ class GuestBooking:
             key=lambda booking: booking.get("scheduled_check_in_date", ""),
             reverse=True
         )
-        search_text = self.booking_search_var.get().strip().casefold()
+        search_text = self.booking_search_placeholder.filter_value()
 
         for booking in bookings:
             room = self.app.find_room(booking["room_number"])

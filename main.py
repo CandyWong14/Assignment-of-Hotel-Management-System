@@ -141,8 +141,8 @@ class HotelManagementApp:
             "SearchIcon.TButton",
             background=GOLD_COLOR,
             foreground="#FFFFFF",
-            font=(FONT, 18),
-            padding=(5, 3)
+            font=(FONT, 10),
+            padding=(12, 7)
         )
 
         style.map(

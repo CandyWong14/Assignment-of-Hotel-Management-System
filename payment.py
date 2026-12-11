@@ -28,6 +28,7 @@ from config import (
     configure_status_tags,
     status_tags
 )
+from search_placeholder import SearchPlaceholder
 
 
 class BookingPayment:
@@ -38,13 +39,55 @@ class BookingPayment:
         self.booking_page = booking_page
         self._payment_window = None
 
+    def _show_centered_window(
+        self,
+        window,
+        extra_width=0,
+        extra_height=0
+    ):
+
+        window.update_idletasks()
+        owner = self.parent.winfo_toplevel()
+        owner.update_idletasks()
+
+        width = window.winfo_reqwidth() + extra_width
+        height = window.winfo_reqheight() + extra_height
+        owner_width = owner.winfo_width()
+        owner_height = owner.winfo_height()
+        owner_x = owner.winfo_rootx()
+        owner_y = owner.winfo_rooty()
+
+        if owner_width <= 1 or owner_height <= 1:
+            owner_x = 0
+            owner_y = 0
+            owner_width = window.winfo_screenwidth()
+            owner_height = window.winfo_screenheight()
+
+        x = owner_x + (owner_width - width) // 2
+        y = owner_y + (owner_height - height) // 2
+        x = max(0, min(x, window.winfo_screenwidth() - width))
+        y = max(0, min(y, window.winfo_screenheight() - height))
+
+        window.geometry(f"{width}x{height}+{x}+{y}")
+        window.deiconify()
+        window.update_idletasks()
+
+        x -= window.winfo_rootx() - window.winfo_x()
+        y -= window.winfo_rooty() - window.winfo_y()
+        x = max(0, min(x, window.winfo_screenwidth() - width))
+        y = max(0, min(y, window.winfo_screenheight() - height))
+        window.geometry(f"{width}x{height}+{x}+{y}")
+        window.update_idletasks()
+
     @staticmethod
     def get_payment_summary(booking):
 
         total = round(float(booking.get("total_cost", 0)), 2)
         amount_paid = round(float(booking.get("amount_paid", 0)), 2)
         balance_due = max(0, round(total - amount_paid, 2))
-        if balance_due == 0:
+        if booking.get("payment_status") == "Returned":
+            payment_status = "Returned"
+        elif balance_due == 0:
             payment_status = "Paid"
         else:
             payment_status = "Payment Pending"
@@ -104,7 +147,6 @@ class BookingPayment:
         payment_window.configure(bg=BG_COLOR)
         self.app.set_window_icon(payment_window)
         payment_window.title("Booking Payment")
-        payment_window.geometry("500x760")
         payment_window.resizable(False, False)
 
         ttk.Label(
@@ -290,8 +332,11 @@ class BookingPayment:
         ).pack()
 
         payment_window.transient(self.parent)
-        payment_window.update_idletasks()
-        payment_window.deiconify()
+        self._show_centered_window(
+            payment_window,
+            extra_width=100,
+            extra_height=80
+        )
         payment_window.lift()
         payment_window.grab_set()
 
@@ -323,6 +368,7 @@ class PaymentPage:
         self.payment_notebook.pack(fill="both", expand=True)
         self.pending_page = ttk.Frame(self.payment_notebook)
         self.paid_page = ttk.Frame(self.payment_notebook)
+        self.returns_page = ttk.Frame(self.payment_notebook)
         self.payment_notebook.add(
             self.pending_page,
             text="Pending Payments"
@@ -330,6 +376,10 @@ class PaymentPage:
         self.payment_notebook.add(
             self.paid_page,
             text="Payment History"
+        )
+        self.payment_notebook.add(
+            self.returns_page,
+            text="Pending Returns"
         )
 
         columns = (
@@ -358,6 +408,39 @@ class PaymentPage:
         )
         widths = (90, 150, 100, 125, 140, 115)
 
+        self.pending_search_var = tk.StringVar()
+        (
+            self.pending_search_button,
+            self.pending_search_entry,
+            self.pending_search_placeholder
+        ) = self.create_search_controls(
+            self.pending_page,
+            self.pending_search_var,
+            "Try: Ali, B001, 101, Payment Pending"
+        )
+
+        self.history_search_var = tk.StringVar()
+        (
+            self.history_search_button,
+            self.history_search_entry,
+            self.history_search_placeholder
+        ) = self.create_search_controls(
+            self.paid_page,
+            self.history_search_var,
+            "Try: Ali, B001, 101, Paid"
+        )
+
+        self.return_search_var = tk.StringVar()
+        (
+            self.return_search_button,
+            self.return_search_entry,
+            self.return_search_placeholder
+        ) = self.create_search_controls(
+            self.returns_page,
+            self.return_search_var,
+            "Try: Ali, B001, 101, Pending Return"
+        )
+
         self.payment_tree = self.app.create_tree(
             self.pending_page,
             columns,
@@ -370,12 +453,40 @@ class PaymentPage:
 
         ttk.Button(
             actions,
-            text="Pay QR Only",
+            text="Pay by QR",
             style="Accent.TButton",
             command=self.open_selected_payment
         ).pack(side="left")
         ttk.Button(
             actions,
+            text="Clear Selection",
+            command=self.clear_selection
+        ).pack(side="left", padx=(8, 0))
+
+        self.return_tree = self.app.create_tree(
+            self.returns_page,
+            columns,
+            (
+                "Booking ID",
+                "Guest Name",
+                "Room Number",
+                "Amount to Return (RM)",
+                "Return Status",
+                "Booking Status"
+            ),
+            widths
+        )
+        configure_status_tags(self.return_tree)
+        return_actions = ttk.Frame(self.returns_page)
+        return_actions.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            return_actions,
+            text="Confirm Return",
+            style="Accent.TButton",
+            command=self.confirm_selected_return
+        ).pack(side="left")
+        ttk.Button(
+            return_actions,
             text="Clear Selection",
             command=self.clear_selection
         ).pack(side="left", padx=(8, 0))
@@ -476,10 +587,137 @@ class PaymentPage:
             self._scroll_paid_links
         )
 
+        self.pending_search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_payment_tree()
+        )
+        self.history_search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_payment_tree()
+        )
+        self.return_search_var.trace_add(
+            "write",
+            lambda *_: self.refresh_payment_tree()
+        )
+
+    def create_search_controls(self, parent, search_var, hint_text):
+
+        search_frame = ttk.Frame(parent)
+        search_frame.pack(fill="x", pady=(5, 0))
+
+        search_button = ttk.Button(
+            search_frame,
+            text="🔍 Search",
+            style="SearchIcon.TButton"
+        )
+        search_button.pack(side="right", padx=(8, 0))
+
+        search_entry = ttk.Entry(
+            search_frame,
+            textvariable=search_var,
+            width=18
+        )
+        placeholder = SearchPlaceholder(
+            search_entry,
+            search_var,
+            hint_text
+        )
+        search_button.configure(
+            command=lambda: self.toggle_payment_search(
+                search_var,
+                search_entry,
+                search_button,
+                placeholder
+            )
+        )
+
+        return search_button, search_entry, placeholder
+
+    def toggle_payment_search(
+        self,
+        search_var,
+        search_entry,
+        search_button,
+        placeholder
+    ):
+
+        if search_entry.winfo_manager():
+            placeholder.clear()
+            search_var.set("")
+            search_entry.pack_forget()
+            search_button.configure(text="🔍 Search")
+            return
+
+        search_entry.pack(
+            side="right",
+            padx=(0, 8)
+        )
+        search_button.configure(text="×")
+        placeholder.show()
+        search_entry.focus_set()
+
+    def confirm_selected_return(self):
+
+        selected = self.return_tree.selection()
+        if not selected:
+            messagebox.showwarning(
+                "No Selection",
+                "Please select a pending return to confirm."
+            )
+            return
+
+        booking_id = int(
+            self.return_tree.set(selected[0], "id")
+        )
+        booking = self.app.find_booking(booking_id)
+        if not booking or booking.get("return_status") != "Pending":
+            messagebox.showerror(
+                "Return Not Found",
+                "The pending return could not be found."
+            )
+            self.refresh_payment_tree()
+            return
+
+        summary = self.payment_manager.get_payment_summary(booking)
+        return_amount = round(
+            float(
+                booking.get(
+                    "return_amount",
+                    summary["amount_paid"]
+                )
+            ),
+            2
+        )
+        confirm = messagebox.askyesno(
+            "Confirm Customer Return",
+            f"Confirm RM {return_amount:.2f} has been returned to "
+            f"{booking.get('guest_name', 'the customer')}?"
+        )
+        if not confirm:
+            return
+
+        return_date = date.today().isoformat()
+        booking["return_status"] = "Returned"
+        booking["payment_status"] = "Returned"
+        booking["return_amount"] = return_amount
+        booking["return_date"] = return_date
+        booking.setdefault("returns", []).append({
+            "amount": return_amount,
+            "date": return_date
+        })
+
+        self.app.conn.commit()
+        self.app.refresh_all()
+        messagebox.showinfo(
+            "Return Confirmed",
+            f"RM {return_amount:.2f} has been marked as returned."
+        )
+
     def clear_selection(self):
 
         for tree in (
             self.payment_tree,
+            self.return_tree,
             self.paid_tree,
             self.paid_links_tree
         ):
@@ -491,6 +729,8 @@ class PaymentPage:
 
         for item in self.payment_tree.get_children():
             self.payment_tree.delete(item)
+        for item in self.return_tree.get_children():
+            self.return_tree.delete(item)
         for item in self.paid_tree.get_children():
             self.paid_tree.delete(item)
         for item in self.paid_links_tree.get_children():
@@ -504,27 +744,44 @@ class PaymentPage:
 
         for booking in bookings:
             summary = self.payment_manager.get_payment_summary(booking)
-            if (
-                summary["payment_status"] != "Paid"
-                and booking.get("status") != "Reserved"
+            if booking.get("return_status") == "Pending":
+                target_tree = self.return_tree
+                placeholder = self.return_search_placeholder
+                values = list(self._payment_row_values(booking, summary))
+                values[3] = (
+                    f'{float(booking.get("return_amount", summary["amount_paid"])):.2f}'
+                )
+                values[4] = "Pending Return"
+                row_tags = status_tags("Pending Return")
+            elif summary["payment_status"] in ("Paid", "Returned"):
+                target_tree = self.paid_tree
+                placeholder = self.history_search_placeholder
+                values = self._payment_row_values(booking, summary)
+                row_tags = status_tags(booking["status"])
+            elif (
+                summary["payment_status"] == "Payment Pending"
+                and booking.get("status") == "Reserved"
+            ):
+                target_tree = self.payment_tree
+                placeholder = self.pending_search_placeholder
+                values = self._payment_row_values(booking, summary)
+                row_tags = status_tags(summary["payment_status"])
+            else:
+                continue
+
+            search_text = placeholder.filter_value()
+            if search_text and not any(
+                search_text in str(value).casefold()
+                for value in values
             ):
                 continue
 
-            target_tree = (
-                self.paid_tree
-                if summary["payment_status"] == "Paid"
-                else self.payment_tree
-            )
-            row_tags = (
-                status_tags(booking["status"])
-                if target_tree is self.paid_tree
-                else status_tags(summary["payment_status"])
-            )
+            values = tuple(values)
             target_tree.insert(
                 "",
                 "end",
                 iid=str(booking["booking_id"]),
-                values=self._payment_row_values(booking, summary),
+                values=values,
                 tags=row_tags
             )
             if target_tree is self.paid_tree:
@@ -578,7 +835,7 @@ class PaymentPage:
 
         amount = (
             summary["amount_paid"]
-            if summary["payment_status"] == "Paid"
+            if summary["payment_status"] in ("Paid", "Returned")
             else summary["balance_due"]
         )
         return (
@@ -623,7 +880,7 @@ class PaymentPage:
     def open_receipt_for_booking(self, booking):
 
         summary = self.payment_manager.get_payment_summary(booking)
-        if summary["payment_status"] != "Paid":
+        if summary["payment_status"] not in ("Paid", "Returned"):
             messagebox.showwarning(
                 "Payment Incomplete",
                 "A receipt is available only after full payment."
@@ -663,8 +920,8 @@ class PaymentPage:
         )
 
         receipt_window = tk.Toplevel(self.parent)
+        receipt_window.withdraw()
         receipt_window.title("Payment Receipt")
-        receipt_window.geometry("500x540")
         receipt_window.resizable(False, False)
         receipt_window.transient(self.parent)
         receipt_window.configure(bg=BG_COLOR)
@@ -677,7 +934,8 @@ class PaymentPage:
         ttk.Label(
             receipt_window,
             text=receipt_text,
-            justify="left"
+            justify="left",
+            wraplength=360
         ).pack(anchor="w", padx=24, pady=(0, 18))
 
         actions = ttk.Frame(receipt_window)
@@ -693,6 +951,9 @@ class PaymentPage:
             text="Close",
             command=receipt_window.destroy
         ).pack(side="left")
+
+        self.payment_manager._show_centered_window(receipt_window)
+        receipt_window.lift()
 
     def _save_receipt_pdf(self, booking, summary):
 

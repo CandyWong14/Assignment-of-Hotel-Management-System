@@ -29,7 +29,9 @@ STATUS_TAGS = {
     "Completed": "Available",
     "Cancelled": "Occupied",
     "Paid": "Available",
-    "Payment Pending": "Reserved"
+    "Payment Pending": "Reserved",
+    "Pending Return": "Reserved",
+    "Returned": "Available"
 }
 
 

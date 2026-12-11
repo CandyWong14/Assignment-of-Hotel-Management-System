@@ -4,9 +4,9 @@ from tkinter import ttk, messagebox
 from config import (
     BG_COLOR,
     SIDEBAR_COLOR,
-    MUTED_COLOR,
     FONT
 )
+from search_placeholder import SearchPlaceholder
 
 class RoomRegistration:
 
@@ -174,22 +174,20 @@ class RoomRegistration:
         self.room_search_button = ttk.Button(
             button_frame,
             text="🔍 Search",
-            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_room_search
         )
         self.room_search_button.pack(side="right", padx=(8, 0))
 
-        self.room_search_hint = ttk.Label(
-            button_frame,
-            text="Try: 101, Double, 180.00",
-            foreground=MUTED_COLOR
-        )
-
         self.room_search_entry = ttk.Entry(
             button_frame,
             textvariable=self.room_search_var,
-            width=18
+            width=30
+        )
+        self.room_search_placeholder = SearchPlaceholder(
+            self.room_search_entry,
+            self.room_search_var,
+            "Try: 101, Double, 180.00"
         )
 
         # -------------------- ROOM LIST --------------------
@@ -274,21 +272,18 @@ class RoomRegistration:
     def toggle_room_search(self):
 
         if self.room_search_entry.winfo_manager():
+            self.room_search_placeholder.clear()
             self.room_search_var.set("")
             self.room_search_entry.pack_forget()
-            self.room_search_hint.pack_forget()
             self.room_search_button.configure(text="🔍 Search")
             return
 
-        self.room_search_hint.pack(
-            side="right",
-            padx=(0, 8)
-        )
         self.room_search_entry.pack(
             side="right",
             padx=(0, 8)
         )
         self.room_search_button.configure(text="×")
+        self.room_search_placeholder.show()
         self.room_search_entry.focus_set()
 
     # -------------------- UPDATE NIGHTLY RATE --------------------
@@ -717,7 +712,7 @@ class RoomRegistration:
             rooms,
             key=lambda room: str(room["room_number"])
         )
-        search_text = self.room_search_var.get().strip().casefold()
+        search_text = self.room_search_placeholder.filter_value()
 
         for room in rooms:
 
