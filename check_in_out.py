@@ -16,7 +16,13 @@ from reportlab.platypus import (
     TableStyle
 )
 
-from config import FONT, MUTED_COLOR
+from config import (
+    FONT,
+    MUTED_COLOR,
+    configure_status_tags,
+    status_tags
+)
+from payment import BookingPayment
 
 
 class CheckInOut:
@@ -87,6 +93,7 @@ class CheckInOut:
             "room_type",
             "nights",
             "cost",
+            "payment_status",
             "check_in",
             "check_out",
             "status"
@@ -99,11 +106,14 @@ class CheckInOut:
             "Room Type",
             "Nights",
             "Total Cost (RM)",
+            "Payment Status",
             "Check-in",
             "Check-out",
             "Status"
         )
-        booking_widths = (100, 75, 140, 65, 100, 60, 110, 145, 145, 85)
+        booking_widths = (
+            100, 75, 140, 65, 100, 60, 110, 125, 145, 145, 85
+        )
 
         self.check_search_var = tk.StringVar()
         self.history_search_var = tk.StringVar()
@@ -112,14 +122,14 @@ class CheckInOut:
             self.create_search_controls(
                 self.records_page,
                 self.check_search_var,
-                "Try: Ali, B001, 101, Reserved"
+                "Try: Ali, B001, 101, Reserved, Payment Pending"
             )
         )
         self.history_search_button, self.history_search_entry = (
             self.create_search_controls(
                 self.history_page,
                 self.history_search_var,
-                "Try: Ali, B001, 101, Occupied"
+                "Try: Ali, B001, 101, Completed, Paid"
             )
         )
 
@@ -136,6 +146,8 @@ class CheckInOut:
             booking_headings,
             booking_widths
         )
+        configure_status_tags(self.check_tree)
+        configure_status_tags(self.history_tree)
 
         history_button_frame = ttk.Frame(self.history_page)
         history_button_frame.pack(fill="x", pady=15)
@@ -285,6 +297,14 @@ class CheckInOut:
             messagebox.showwarning(
                 "Invalid Booking",
                 "Only reserved bookings can check in."
+            )
+            return
+
+        payment_summary = BookingPayment.get_payment_summary(booking)
+        if payment_summary["payment_status"] != "Paid":
+            messagebox.showwarning(
+                "Payment Required",
+                "Full payment must be received before check-in."
             )
             return
 
@@ -460,6 +480,9 @@ class CheckInOut:
             if room_type is None and room:
                 room_type = room["room_type"]
 
+            payment_status = BookingPayment.get_payment_summary(
+                booking
+            )["payment_status"]
             values = (
                 booking.get("scheduled_check_in_date", ""),
                 booking["booking_id"],
@@ -468,6 +491,7 @@ class CheckInOut:
                 room_type or "",
                 booking["nights"],
                 f'{booking["total_cost"]:.2f}',
+                payment_status,
                 check_in_datetime,
                 check_out_datetime,
                 booking["status"]
@@ -486,7 +510,12 @@ class CheckInOut:
             ):
                 continue
 
-            target_tree.insert("", "end", values=values)
+            target_tree.insert(
+                "",
+                "end",
+                values=values,
+                tags=status_tags(booking["status"])
+            )
 
     def export_booking_history_pdf(self):
 

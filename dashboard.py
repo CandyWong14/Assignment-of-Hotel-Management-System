@@ -8,7 +8,8 @@ from config import (
     MUTED_COLOR,
     BORDER_COLOR,
     TEXT_COLOR,
-    FONT
+    FONT,
+    STATUS_COLORS
 )
 
 class Dashboard:
@@ -46,17 +47,23 @@ class Dashboard:
         cards.pack(fill="x")
 
         card_info = [
-            ("Total Rooms", "total"),
-            ("Available", "available"),
-            ("Reserved", "reserved"),
-            ("Occupied", "occupied")
+            ("Total Rooms", "total", None),
+            ("Available", "available", "Available"),
+            ("Reserved", "reserved", "Reserved"),
+            ("Occupied", "occupied", "Occupied")
         ]
 
-        for title, key in card_info:
+        for title, key, status in card_info:
+
+            if status is None:
+                card_background = "#DDD7CC"
+                status_foreground = "#5F5A52"
+            else:
+                card_background, status_foreground = STATUS_COLORS[status]
 
             card = tk.Frame(
                 cards,
-                bg=CARD_COLOR,
+                bg=card_background,
                 padx=17,
                 pady=18,
                 highlightbackground=BORDER_COLOR,
@@ -74,16 +81,16 @@ class Dashboard:
                 card,
                 text=title,
                 font=(FONT, 9),
-                bg=CARD_COLOR,
-                fg=MUTED_COLOR
+                bg=card_background,
+                fg=status_foreground
             ).pack(anchor="w")
 
             value = tk.Label(
                 card,
                 text="0",
                 font=(FONT, 25, "bold"),
-                bg=CARD_COLOR,
-                fg="#B28D25"
+                bg=card_background,
+                fg=status_foreground
             )
 
             value.pack(anchor="w", pady=(9, 0))

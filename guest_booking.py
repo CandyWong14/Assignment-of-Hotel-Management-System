@@ -5,7 +5,13 @@ from datetime import date
 
 from tkcalendar import DateEntry
 
-from config import BG_COLOR, FONT, MUTED_COLOR
+from config import (
+    BG_COLOR,
+    FONT,
+    MUTED_COLOR,
+    configure_status_tags,
+    status_tags
+)
 from payment import BookingPayment
 
 class GuestBooking:
@@ -176,30 +182,28 @@ class GuestBooking:
 
         # -------------------- CREATE BOOKING BUTTON --------------------
 
-        ttk.Button(
-            form,
-            text="Create Booking",
-            style="Accent.TButton",
-            command=self.create_booking
-        ).grid(
+        booking_buttons = ttk.Frame(form)
+        booking_buttons.grid(
             row=3,
             column=0,
+            columnspan=2,
             sticky="w",
-            padx=(5, 2),
+            padx=5,
             pady=5
         )
 
         ttk.Button(
-            form,
+            booking_buttons,
+            text="Create Booking",
+            style="Accent.TButton",
+            command=self.create_booking
+        ).pack(side="left", padx=(0, 6))
+
+        ttk.Button(
+            booking_buttons,
             text="Update Selected Booking",
             command=self.update_booking
-        ).grid(
-            row=3,
-            column=1,
-            sticky="w",
-            padx=(2, 5),
-            pady=5
-        )
+        ).pack(side="left")
 
         # -------------------- BOOKING RECORDS --------------------
 
@@ -261,6 +265,7 @@ class GuestBooking:
             ),
             (110, 90, 150, 80, 100, 70, 115, 110, 100)
         )
+        configure_status_tags(self.booking_tree)
 
         self.booking_search_var.trace_add(
             "write",
@@ -437,8 +442,7 @@ class GuestBooking:
             "total_cost": total,
             "status": "Reserved",
             "scheduled_check_in_date": check_in_date,
-            "payment_status": "Deposit Pending",
-            "deposit_due": round(total * 0.20, 2),
+            "payment_status": "Payment Pending",
             "amount_paid": 0.0,
             "balance_due": round(total, 2),
             "payment_method": "QR Code",
@@ -582,7 +586,8 @@ class GuestBooking:
             form,
             state="readonly",
             width=30,
-            textvariable=booking_id_var
+            textvariable=booking_id_var,
+            style="NightlyRate.TEntry"
         ).grid(row=0, column=1, padx=10, sticky="w")
 
         ttk.Label(form, text="Guest Name").grid(
@@ -610,6 +615,7 @@ class GuestBooking:
             textvariable=room_var,
             values=room_labels,
             state="readonly",
+            style="RoomType.TCombobox",
             width=28
         )
         room_box.grid(row=2, column=1, padx=10, sticky="w")
@@ -706,16 +712,13 @@ class GuestBooking:
             booking["nights"] = nights
             updated_total = selected_room["nightly_rate"] * nights
             booking["total_cost"] = updated_total
-            booking["deposit_due"] = round(updated_total * 0.20, 2)
             amount_paid = round(float(booking.get("amount_paid", 0)), 2)
             balance_due = max(0, round(updated_total - amount_paid, 2))
             booking["balance_due"] = balance_due
             booking["payment_status"] = (
                 "Paid"
                 if balance_due == 0
-                else "Partially Paid"
-                if amount_paid > 0
-                else "Deposit Pending"
+                else "Payment Pending"
             )
             booking["scheduled_check_in_date"] = selected_date.isoformat()
 
@@ -826,5 +829,6 @@ class GuestBooking:
             self.booking_tree.insert(
                 "",
                 "end",
-                values=values
+                values=values,
+                tags=status_tags(booking["status"])
             )

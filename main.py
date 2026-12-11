@@ -174,6 +174,12 @@ class HotelManagementApp:
             padding=6
         )
 
+        style.map(
+            "RoomType.TCombobox",
+            fieldbackground=[("readonly", CARD_COLOR)],
+            background=[("readonly", CARD_COLOR)]
+        )
+
         style.configure(
             "NightlyRate.TEntry",
             fieldbackground="#C0BDB9",

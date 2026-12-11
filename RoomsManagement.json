@@ -2,15 +2,15 @@
     "rooms": [
         {
             "room_number": "001",
-            "room_type": "Double",
-            "nightly_rate": 180,
-            "status": "Available"
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Reserved"
         },
         {
             "room_number": "002",
-            "room_type": "Double",
-            "nightly_rate": 180,
-            "status": "Available"
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Reserved"
         },
         {
             "room_number": "003",
@@ -19,94 +19,328 @@
             "status": "Reserved"
         },
         {
+            "room_number": "200",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "900",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Reserved"
+        },
+        {
             "room_number": "005",
             "room_type": "Single",
             "nightly_rate": 120,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "101",
+            "room_type": "Suite",
+            "nightly_rate": 350,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "103",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "300",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "365",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "700",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
             "status": "Reserved"
         }
     ],
     "bookings": [
         {
-            "booking_id": 816552,
-            "guest_name": "Too",
-            "room_number": "002",
-            "room_type": "Double",
-            "nights": 2,
-            "total_cost": 360,
-            "status": "Cancelled",
-            "scheduled_check_in_date": "2026-12-15"
-        },
-        {
-            "booking_id": 773624,
-            "guest_name": "Shan",
-            "room_number": "005",
-            "room_type": "Single",
-            "nights": 1,
-            "total_cost": 120,
-            "status": "Completed",
-            "scheduled_check_in_date": "2026-12-17",
-            "check_in_date": "11/12/2026",
-            "check_in_time": "02:33:40",
-            "check_out_date": "11/12/2026",
-            "check_out_time": "02:33:43",
-            "deposit_due": 24.0,
-            "amount_paid": 120.0,
-            "balance_due": 0.0,
-            "payment_status": "Paid",
-            "payment_method": "QR Code",
-            "payments": [
-                {
-                    "type": "Deposit",
-                    "amount": 24.0,
-                    "date": "2026-12-11",
-                    "method": "QR Code"
-                },
-                {
-                    "type": "Remaining balance",
-                    "amount": 96.0,
-                    "date": "2026-12-11",
-                    "method": "QR Code"
-                }
-            ]
-        },
-        {
-            "booking_id": 693311,
-            "guest_name": "AHAHAH",
-            "room_number": "005",
-            "room_type": "Single",
-            "nights": 3,
-            "total_cost": 360,
-            "status": "Reserved",
-            "scheduled_check_in_date": "2026-12-24",
-            "payment_status": "Partially Paid",
-            "deposit_due": 72.0,
-            "amount_paid": 72.0,
-            "balance_due": 288.0,
-            "payment_method": "QR Code",
-            "payments": [
-                {
-                    "type": "Deposit",
-                    "amount": 72.0,
-                    "date": "2026-12-11",
-                    "method": "QR Code"
-                }
-            ]
-        },
-        {
-            "booking_id": 551597,
-            "guest_name": "WONG",
-            "room_number": "003",
+            "booking_id": 578731,
+            "guest_name": "QIQI",
+            "room_number": "001",
             "room_type": "Deluxe",
             "nights": 2,
             "total_cost": 500,
             "status": "Reserved",
             "scheduled_check_in_date": "2026-12-11",
-            "payment_status": "Deposit Pending",
-            "deposit_due": 100.0,
-            "amount_paid": 0.0,
-            "balance_due": 500,
+            "payment_status": "Paid",
+            "amount_paid": 500.0,
+            "balance_due": 0.0,
             "payment_method": "QR Code",
-            "payments": []
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 500.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 567130,
+            "guest_name": "XUANXUAN",
+            "room_number": "103",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 120.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                },
+                {
+                    "type": "Remaining balance",
+                    "amount": 130.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 786036,
+            "guest_name": "candy",
+            "room_number": "002",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 250.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 186013,
+            "guest_name": "HAHA",
+            "room_number": "003",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 250.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ],
+            "check_in_date": "11/12/2026",
+            "check_in_time": "18:01:39",
+            "check_out_date": "11/12/2026",
+            "check_out_time": "18:01:59"
+        },
+        {
+            "booking_id": 875943,
+            "guest_name": "CHONG",
+            "room_number": "900",
+            "room_type": "Suite",
+            "nights": 2,
+            "total_cost": 700,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 700.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 700.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 661938,
+            "guest_name": "Wong",
+            "room_number": "005",
+            "room_type": "Single",
+            "nights": 20,
+            "total_cost": 2400,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 2400.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 2400.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 322975,
+            "guest_name": "Huiqi",
+            "room_number": "101",
+            "room_type": "Suite",
+            "nights": 1,
+            "total_cost": 350,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 350.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 350.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 271546,
+            "guest_name": "OO",
+            "room_number": "003",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 250.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 608307,
+            "guest_name": "HAHHA",
+            "room_number": "300",
+            "room_type": "Double",
+            "nights": 1,
+            "total_cost": 180,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 180.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 180.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 937175,
+            "guest_name": "oK",
+            "room_number": "365",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 250.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 712785,
+            "guest_name": "YAYA",
+            "room_number": "200",
+            "room_type": "Single",
+            "nights": 1,
+            "total_cost": 120,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 120.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 120.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 319945,
+            "guest_name": "QIqi",
+            "room_number": "700",
+            "room_type": "Deluxe",
+            "nights": 1,
+            "total_cost": 250,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Paid",
+            "amount_paid": 250.0,
+            "balance_due": 0.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Room charges",
+                    "amount": 250.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
         }
     ]
 }

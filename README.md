@@ -8,7 +8,7 @@ A desktop hotel management application built with Python and Tkinter. It provide
 - **Room Registration** - Add and manage room information.
 - **Room Availability** - Review room availability and status.
 - **Guest Booking** - Create and update reservations.
-- **Payment Management** - Review booking balances, display the payment QR code, and record payments.
+- **Payment Management** - Review booking balances, see the amount due before confirming payment, record the full room charge based on the booked nights (no deposit), and save receipts as PDF for paid bookings in Payment History.
 - **Check-in & Check-out** - Process arrivals, departures, and reservation cancellations.
 - **Booking History PDF** - Export the visible booking history, including active search results, to a PDF.
 - **Hotel Reports** - View daily, monthly, or yearly operational summaries and export reports to PDF.

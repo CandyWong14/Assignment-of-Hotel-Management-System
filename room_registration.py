@@ -446,6 +446,7 @@ class RoomRegistration:
             form,
             textvariable=self.update_room_id_var,
             state="readonly",
+            style="NightlyRate.TEntry",
             width=28
         ).grid(
             row=0,

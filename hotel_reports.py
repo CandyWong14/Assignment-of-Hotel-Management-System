@@ -25,7 +25,7 @@ from config import (
     TEXT_COLOR,
     MUTED_COLOR,
     BORDER_COLOR,
-    FONT
+    FONT,
 )
 
 
@@ -235,7 +235,6 @@ class HotelReports:
             foreground=MUTED_COLOR,
             justify="center"
         )
-
         self.report_text.pack(
             fill="both",
             expand=True

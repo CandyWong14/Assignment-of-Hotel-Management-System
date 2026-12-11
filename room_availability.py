@@ -5,7 +5,9 @@ from config import (
     BG_COLOR,
     BORDER_COLOR,
     MUTED_COLOR,
-    FONT
+    FONT,
+    configure_status_tags,
+    status_tags
 )
 
 class RoomAvailability:
@@ -206,21 +208,7 @@ class RoomAvailability:
             (160, 200, 200, 180)
         )
 
-        self.availability_tree.tag_configure(
-            "Available",
-            background="#E8F5EC",
-            foreground="#237A3B"
-        )
-        self.availability_tree.tag_configure(
-            "Reserved",
-            background="#FFF3D6",
-            foreground="#9A6700"
-        )
-        self.availability_tree.tag_configure(
-            "Occupied",
-            background="#FCE8E8",
-            foreground="#B42318"
-        )
+        configure_status_tags(self.availability_tree)
 
         self.search_var.trace_add(
             "write",
@@ -357,7 +345,7 @@ class RoomAvailability:
                     f'{room["nightly_rate"]:.2f}',
                     room["status"]
                 ),
-                tags=(room["status"],)
+                tags=status_tags(room["status"])
             )
 
         # Update Summary Cards

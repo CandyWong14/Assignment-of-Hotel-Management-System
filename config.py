@@ -15,6 +15,36 @@ SELECT_COLOR = "#F8EECF"
 
 FONT = "Georgia"
 
+STATUS_COLORS = {
+    "Available": ("#E8F5EC", "#237A3B"),
+    "Reserved": ("#FFF3D6", "#9A6700"),
+    "Occupied": ("#FCE8E8", "#B42318")
+}
+
+STATUS_TAGS = {
+    "Available": "Available",
+    "Reserved": "Reserved",
+    "Occupied": "Occupied",
+    "Checked In": "Occupied",
+    "Completed": "Available",
+    "Cancelled": "Occupied",
+    "Paid": "Available",
+    "Payment Pending": "Reserved"
+}
+
+
+def configure_status_tags(widget, include_foreground=True):
+    for tag, (background, foreground) in STATUS_COLORS.items():
+        options = {"background": background}
+        if include_foreground:
+            options["foreground"] = foreground
+        widget.tag_configure(tag, **options)
+
+
+def status_tags(status):
+    tag = STATUS_TAGS.get(status)
+    return (tag,) if tag else ()
+
 
 # -------------------- FILE SETUP --------------------
 
