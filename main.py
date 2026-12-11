@@ -24,6 +24,7 @@ from room_availability import RoomAvailability
 from guest_booking import GuestBooking
 from check_in_out import CheckInOut
 from hotel_reports import HotelReports
+from payment import PaymentPage
 
 # ==================================================
 # HOTEL MANAGEMENT APPLICATION
@@ -288,6 +289,7 @@ class HotelManagementApp:
             "Room Registration",
             "Room Availability",
             "Guest Booking",
+            "Payment",
             "Check-in & Check-out",
             "Hotel Reports"
         ]
@@ -427,6 +429,7 @@ class HotelManagementApp:
             "Room Registration",
             "Room Availability",
             "Guest Booking",
+            "Payment",
             "Check-in & Check-out",
             "Hotel Reports"
         ]
@@ -461,6 +464,12 @@ class HotelManagementApp:
         # Guest Booking
         self.booking_page = GuestBooking(
             self.pages["Guest Booking"],
+            self
+        )
+
+        # Payment
+        self.payment_page = PaymentPage(
+            self.pages["Payment"],
             self
         )
 
@@ -616,6 +625,8 @@ class HotelManagementApp:
         self.booking_page.refresh_booking_room_options()
 
         self.booking_page.refresh_booking_tree()
+
+        self.payment_page.refresh_payment_tree()
 
         self.check_page.refresh_check_tree()
 

@@ -5,7 +5,8 @@ from datetime import date
 
 from tkcalendar import DateEntry
 
-from config import FONT
+from config import BG_COLOR, FONT, MUTED_COLOR
+from payment import BookingPayment
 
 class GuestBooking:
 
@@ -184,7 +185,7 @@ class GuestBooking:
             row=3,
             column=0,
             sticky="w",
-            padx=5,
+            padx=(5, 2),
             pady=5
         )
 
@@ -196,7 +197,7 @@ class GuestBooking:
             row=3,
             column=1,
             sticky="w",
-            padx=5,
+            padx=(2, 5),
             pady=5
         )
 
@@ -215,17 +216,23 @@ class GuestBooking:
 
         self.booking_search_button = ttk.Button(
             records_header,
-            text="🔍",
-            width=2,
+            text="🔍 Search",
+            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_booking_search
         )
         self.booking_search_button.pack(side="right", padx=(8, 0))
 
+        self.booking_search_hint = ttk.Label(
+            records_header,
+            text="Try: Ali, B001, 101, Suite",
+            foreground=MUTED_COLOR
+        )
+
         self.booking_search_entry = ttk.Entry(
             records_header,
             textvariable=self.booking_search_var,
-            width=16
+            width=18
         )
 
         self.booking_tree = self.app.create_tree(
@@ -238,6 +245,7 @@ class GuestBooking:
                 "room_type",
                 "nights",
                 "cost",
+                "payment",
                 "status"
             ),
             (
@@ -248,9 +256,10 @@ class GuestBooking:
                 "Room Type",
                 "Nights",
                 "Total Cost (RM)",
+                "Payment",
                 "Status"
             ),
-            (110, 90, 150, 80, 100, 70, 130, 100)
+            (110, 90, 150, 80, 100, 70, 115, 110, 100)
         )
 
         self.booking_search_var.trace_add(
@@ -263,9 +272,14 @@ class GuestBooking:
         if self.booking_search_entry.winfo_manager():
             self.booking_search_var.set("")
             self.booking_search_entry.pack_forget()
-            self.booking_search_button.configure(text="🔍")
+            self.booking_search_hint.pack_forget()
+            self.booking_search_button.configure(text="🔍 Search")
             return
 
+        self.booking_search_hint.pack(
+            side="right",
+            padx=(0, 8)
+        )
         self.booking_search_entry.pack(
             side="right",
             padx=(0, 8)
@@ -422,7 +436,13 @@ class GuestBooking:
             "nights": nights,
             "total_cost": total,
             "status": "Reserved",
-            "scheduled_check_in_date": check_in_date
+            "scheduled_check_in_date": check_in_date,
+            "payment_status": "Deposit Pending",
+            "deposit_due": round(total * 0.20, 2),
+            "amount_paid": 0.0,
+            "balance_due": round(total, 2),
+            "payment_method": "QR Code",
+            "payments": []
         }
 
         self.app.conn.data["bookings"].append(new_booking)
@@ -451,6 +471,13 @@ class GuestBooking:
     # ==================================================
 
     def update_booking(self):
+
+        existing_window = getattr(self, "_update_window", None)
+        if existing_window is not None and existing_window.winfo_exists():
+            existing_window.deiconify()
+            existing_window.lift()
+            existing_window.focus_force()
+            return
 
         selected = self.booking_tree.selection()
 
@@ -521,12 +548,13 @@ class GuestBooking:
         )
 
         update_window = tk.Toplevel(self.parent)
+        self._update_window = update_window
+        update_window.withdraw()
+        update_window.configure(bg=BG_COLOR)
         self.app.set_window_icon(update_window)
         update_window.title("Update Booking")
         update_window.geometry("460x390")
         update_window.resizable(False, False)
-        update_window.transient(self.parent)
-        update_window.grab_set()
 
         ttk.Label(
             update_window,
@@ -676,7 +704,19 @@ class GuestBooking:
             booking["room_number"] = room_number
             booking["room_type"] = selected_room["room_type"]
             booking["nights"] = nights
-            booking["total_cost"] = selected_room["nightly_rate"] * nights
+            updated_total = selected_room["nightly_rate"] * nights
+            booking["total_cost"] = updated_total
+            booking["deposit_due"] = round(updated_total * 0.20, 2)
+            amount_paid = round(float(booking.get("amount_paid", 0)), 2)
+            balance_due = max(0, round(updated_total - amount_paid, 2))
+            booking["balance_due"] = balance_due
+            booking["payment_status"] = (
+                "Paid"
+                if balance_due == 0
+                else "Partially Paid"
+                if amount_paid > 0
+                else "Deposit Pending"
+            )
             booking["scheduled_check_in_date"] = selected_date.isoformat()
 
             self.app.conn.commit()
@@ -703,6 +743,12 @@ class GuestBooking:
             text="Cancel",
             command=update_window.destroy
         ).pack(side="left")
+
+        update_window.transient(self.parent)
+        update_window.update_idletasks()
+        update_window.deiconify()
+        update_window.lift()
+        update_window.grab_set()
 
     # ==================================================
     # REFRESH BOOKING ROOM OPTIONS
@@ -767,6 +813,7 @@ class GuestBooking:
                 room_type or "",
                 booking["nights"],
                 f'{float(booking["total_cost"]):.2f}',
+                BookingPayment.get_payment_summary(booking)["payment_status"],
                 booking["status"]
             )
 

@@ -1,8 +1,22 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, filedialog, messagebox
 from datetime import datetime
+from xml.sax.saxutils import escape
 
-from config import FONT
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle
+)
+
+from config import FONT, MUTED_COLOR
 
 
 class CheckInOut:
@@ -97,13 +111,15 @@ class CheckInOut:
         self.check_search_button, self.check_search_entry = (
             self.create_search_controls(
                 self.records_page,
-                self.check_search_var
+                self.check_search_var,
+                "Try: Ali, B001, 101, Reserved"
             )
         )
         self.history_search_button, self.history_search_entry = (
             self.create_search_controls(
                 self.history_page,
-                self.history_search_var
+                self.history_search_var,
+                "Try: Ali, B001, 101, Occupied"
             )
         )
 
@@ -120,6 +136,16 @@ class CheckInOut:
             booking_headings,
             booking_widths
         )
+
+        history_button_frame = ttk.Frame(self.history_page)
+        history_button_frame.pack(fill="x", pady=15)
+
+        ttk.Button(
+            history_button_frame,
+            text="Export PDF",
+            style="Accent.TButton",
+            command=self.export_booking_history_pdf
+        ).pack(side="right")
 
         # Action Buttons
 
@@ -152,30 +178,37 @@ class CheckInOut:
 
         # Date Information
 
-    def create_search_controls(self, parent, search_var):
+    def create_search_controls(self, parent, search_var, hint_text):
 
         search_frame = ttk.Frame(parent)
         search_frame.pack(fill="x", pady=(5, 0))
 
         search_button = ttk.Button(
             search_frame,
-            text="🔍",
-            width=2,
+            text="🔍 Search",
+            width=10,
             style="SearchIcon.TButton"
         )
         search_button.pack(side="right", padx=(8, 0))
 
+        search_hint = ttk.Label(
+            search_frame,
+            text=hint_text,
+            foreground=MUTED_COLOR
+        )
+
         search_entry = ttk.Entry(
             search_frame,
             textvariable=search_var,
-            width=16
+            width=18
         )
 
         search_button.configure(
             command=lambda: self.toggle_table_search(
                 search_var,
                 search_entry,
-                search_button
+                search_button,
+                search_hint
             )
         )
         search_var.trace_add(
@@ -185,14 +218,25 @@ class CheckInOut:
 
         return search_button, search_entry
 
-    def toggle_table_search(self, search_var, search_entry, search_button):
+    def toggle_table_search(
+        self,
+        search_var,
+        search_entry,
+        search_button,
+        search_hint
+    ):
 
         if search_entry.winfo_manager():
             search_var.set("")
             search_entry.pack_forget()
-            search_button.configure(text="🔍")
+            search_hint.pack_forget()
+            search_button.configure(text="🔍 Search")
             return
 
+        search_hint.pack(
+            side="right",
+            padx=(0, 8)
+        )
         search_entry.pack(
             side="right",
             padx=(0, 8)
@@ -443,3 +487,136 @@ class CheckInOut:
                 continue
 
             target_tree.insert("", "end", values=values)
+
+    def export_booking_history_pdf(self):
+
+        rows = [
+            self.history_tree.item(item, "values")
+            for item in self.history_tree.get_children()
+        ]
+
+        if not rows:
+            messagebox.showwarning(
+                "No Booking History",
+                "There are no booking history records to export."
+            )
+            return
+
+        file_path = filedialog.asksaveasfilename(
+            defaultextension=".pdf",
+            filetypes=[("PDF Files", "*.pdf")],
+            initialfile="Luxe_Hotel_Booking_History.pdf",
+            title="Save Booking History"
+        )
+
+        if not file_path:
+            return
+
+        try:
+            doc = SimpleDocTemplate(
+                file_path,
+                pagesize=landscape(A4),
+                rightMargin=1.4 * cm,
+                leftMargin=1.4 * cm,
+                topMargin=1.2 * cm,
+                bottomMargin=1.2 * cm
+            )
+
+            styles = getSampleStyleSheet()
+            title_style = ParagraphStyle(
+                "BookingHistoryTitle",
+                parent=styles["Title"],
+                fontName="Helvetica-Bold",
+                fontSize=18,
+                textColor=colors.HexColor("#B49A78"),
+                alignment=TA_CENTER,
+                spaceAfter=8
+            )
+            subtitle_style = ParagraphStyle(
+                "BookingHistorySubtitle",
+                parent=styles["Normal"],
+                alignment=TA_CENTER,
+                fontSize=11,
+                textColor=colors.grey,
+                spaceAfter=8
+            )
+            cell_style = ParagraphStyle(
+                "BookingHistoryCell",
+                parent=styles["BodyText"],
+                fontName="Helvetica",
+                fontSize=6.5,
+                leading=8
+            )
+            header_style = ParagraphStyle(
+                "BookingHistoryHeader",
+                parent=cell_style,
+                fontName="Helvetica-Bold",
+                textColor=colors.white
+            )
+
+            columns = self.history_tree["columns"]
+            headers = [
+                self.history_tree.heading(column, "text")
+                for column in columns
+            ]
+            table_data = [[
+                Paragraph(escape(str(value)), header_style)
+                for value in headers
+            ]]
+            table_data.extend([
+                [
+                    Paragraph(escape(str(value)), cell_style)
+                    for value in row
+                ]
+                for row in rows
+            ])
+
+            table = Table(
+                table_data,
+                colWidths=[
+                    2.2 * cm,
+                    1.4 * cm,
+                    3.1 * cm,
+                    1.6 * cm,
+                    2.2 * cm,
+                    1.1 * cm,
+                    2.1 * cm,
+                    3.8 * cm,
+                    3.8 * cm,
+                    1.5 * cm
+                ],
+                repeatRows=1
+            )
+            table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#252525")),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D8D1C5")),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#F7F5EF")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5)
+            ]))
+
+            generated_at = datetime.now().strftime("%d %B %Y, %I:%M %p")
+            story = [
+                Paragraph("LUXE HOTEL", title_style),
+                Paragraph("BOOKING HISTORY REPORT", subtitle_style),
+                Paragraph(
+                    f"Generated on: {escape(generated_at)}",
+                    styles["Normal"]
+                ),
+                Spacer(1, 12),
+                table
+            ]
+            doc.build(story)
+
+            messagebox.showinfo(
+                "Export Successful",
+                "Booking history has been exported successfully."
+            )
+        except Exception as error:
+            messagebox.showerror(
+                "Export Failed",
+                f"Unable to export booking history PDF:\n{error}"
+            )

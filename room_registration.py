@@ -173,17 +173,23 @@ class RoomRegistration:
 
         self.room_search_button = ttk.Button(
             button_frame,
-            text="🔍",
-            width=2,
+            text="🔍 Search",
+            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_room_search
         )
         self.room_search_button.pack(side="right", padx=(8, 0))
 
+        self.room_search_hint = ttk.Label(
+            button_frame,
+            text="Try: 101, Double, 180.00",
+            foreground=MUTED_COLOR
+        )
+
         self.room_search_entry = ttk.Entry(
             button_frame,
             textvariable=self.room_search_var,
-            width=16
+            width=18
         )
 
         # -------------------- ROOM LIST --------------------
@@ -270,9 +276,14 @@ class RoomRegistration:
         if self.room_search_entry.winfo_manager():
             self.room_search_var.set("")
             self.room_search_entry.pack_forget()
-            self.room_search_button.configure(text="🔍")
+            self.room_search_hint.pack_forget()
+            self.room_search_button.configure(text="🔍 Search")
             return
 
+        self.room_search_hint.pack(
+            side="right",
+            padx=(0, 8)
+        )
         self.room_search_entry.pack(
             side="right",
             padx=(0, 8)
@@ -352,6 +363,13 @@ class RoomRegistration:
 
     def update_room(self):
 
+        existing_window = getattr(self, "_update_window", None)
+        if existing_window is not None and existing_window.winfo_exists():
+            existing_window.deiconify()
+            existing_window.lift()
+            existing_window.focus_force()
+            return
+
         room_number = self.room_number_var.get().strip()
 
         room = self.app.find_room(room_number)
@@ -367,14 +385,14 @@ class RoomRegistration:
         # -------------------- POPUP WINDOW --------------------
 
         update_window = tk.Toplevel(self.parent)
+        self._update_window = update_window
+        update_window.withdraw()
+        update_window.configure(bg=BG_COLOR)
         self.app.set_window_icon(update_window)
 
         update_window.title("Update Room")
         update_window.geometry("450x370")
         update_window.resizable(False, False)
-
-        update_window.transient(self.parent)
-        update_window.grab_set()
 
         # -------------------- TITLE --------------------
 
@@ -577,6 +595,12 @@ class RoomRegistration:
         ).pack(
             side="left"
         )
+
+        update_window.transient(self.parent)
+        update_window.update_idletasks()
+        update_window.deiconify()
+        update_window.lift()
+        update_window.grab_set()
 
     # -------------------- SELECT ROOM --------------------
 

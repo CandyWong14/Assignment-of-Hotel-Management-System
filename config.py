@@ -24,3 +24,8 @@ JSON_NAME = os.path.join(
     BASE_DIR,
     "RoomsManagement.json"
 )
+
+PAYMENT_QR_PATH = os.path.join(
+    BASE_DIR,
+    "payment_qr.png"
+)

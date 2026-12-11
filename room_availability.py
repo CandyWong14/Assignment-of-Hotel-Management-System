@@ -3,9 +3,8 @@ from tkinter import ttk, messagebox
 
 from config import (
     BG_COLOR,
-    CARD_COLOR,
-    MUTED_COLOR,
     BORDER_COLOR,
+    MUTED_COLOR,
     FONT
 )
 
@@ -46,6 +45,15 @@ class RoomAvailability:
         summary_frame.pack(fill="x", pady=(0, 20))
 
         self.summary_values = {}
+        self.summary_cards = {}
+        self.summary_titles = {}
+
+        card_styles = {
+            "total": ("#DDD7CC", "#5F5A52"),
+            "available": ("#BFE6CB", "#17672C"),
+            "reserved": ("#F2D58A", "#815500"),
+            "occupied": ("#EDBCBC", "#92251D")
+        }
 
         cards = [
             ("Total Rooms", "total"),
@@ -58,7 +66,7 @@ class RoomAvailability:
 
             card = tk.Frame(
                 summary_frame,
-                bg=CARD_COLOR,
+                bg=card_styles[key][0],
                 padx=17,
                 pady=18,
                 highlightbackground=BORDER_COLOR,
@@ -72,24 +80,27 @@ class RoomAvailability:
                 padx=(0, 10)
             )
 
-            tk.Label(
+            title_label = tk.Label(
                 card,
                 text=title,
                 font=(FONT, 9),
-                bg=CARD_COLOR,
-                fg=MUTED_COLOR
-            ).pack(anchor="w")
+                bg=card_styles[key][0],
+                fg=card_styles[key][1]
+            )
+            title_label.pack(anchor="w")
 
             value = tk.Label(
                 card,
                 text="0",
                 font=(FONT, 25, "bold"),
-                bg=CARD_COLOR,
-                fg="#B28D25"
+                bg=card_styles[key][0],
+                fg=card_styles[key][1]
             )
 
             value.pack(anchor="w", pady=(9, 0))
             self.summary_values[key] = value
+            self.summary_cards[key] = card
+            self.summary_titles[key] = title_label
 
         self.search_var = tk.StringVar()
 
@@ -105,17 +116,23 @@ class RoomAvailability:
 
         self.search_button = ttk.Button(
             filters,
-            text="🔍",
-            width=2,
+            text="🔍 Search",
+            width=10,
             style="SearchIcon.TButton",
             command=self.toggle_search
         )
         self.search_button.pack(side="right", padx=(8, 0))
 
+        self.search_hint = ttk.Label(
+            filters,
+            text="Try: 101, Double, Available",
+            foreground=MUTED_COLOR
+        )
+
         self.search_entry = ttk.Entry(
             filters,
             textvariable=self.search_var,
-            width=16
+            width=18
         )
 
         self.status_label = ttk.Label(
@@ -189,6 +206,22 @@ class RoomAvailability:
             (160, 200, 200, 180)
         )
 
+        self.availability_tree.tag_configure(
+            "Available",
+            background="#E8F5EC",
+            foreground="#237A3B"
+        )
+        self.availability_tree.tag_configure(
+            "Reserved",
+            background="#FFF3D6",
+            foreground="#9A6700"
+        )
+        self.availability_tree.tag_configure(
+            "Occupied",
+            background="#FCE8E8",
+            foreground="#B42318"
+        )
+
         self.search_var.trace_add(
             "write",
             lambda *_: self.refresh_availability()
@@ -202,9 +235,14 @@ class RoomAvailability:
         if self.search_entry.winfo_manager():
             self.search_var.set("")
             self.search_entry.pack_forget()
-            self.search_button.configure(text="🔍")
+            self.search_hint.pack_forget()
+            self.search_button.configure(text="🔍 Search")
             return
 
+        self.search_hint.pack(
+            side="right",
+            padx=(0, 8)
+        )
         self.search_entry.pack(
             side="right",
             padx=(0, 8)
@@ -318,7 +356,8 @@ class RoomAvailability:
                     room["room_type"],
                     f'{room["nightly_rate"]:.2f}',
                     room["status"]
-                )
+                ),
+                tags=(room["status"],)
             )
 
         # Update Summary Cards

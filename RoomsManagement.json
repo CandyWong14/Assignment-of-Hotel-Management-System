@@ -1,0 +1,112 @@
+{
+    "rooms": [
+        {
+            "room_number": "001",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "002",
+            "room_type": "Double",
+            "nightly_rate": 180,
+            "status": "Available"
+        },
+        {
+            "room_number": "003",
+            "room_type": "Deluxe",
+            "nightly_rate": 250,
+            "status": "Reserved"
+        },
+        {
+            "room_number": "005",
+            "room_type": "Single",
+            "nightly_rate": 120,
+            "status": "Reserved"
+        }
+    ],
+    "bookings": [
+        {
+            "booking_id": 816552,
+            "guest_name": "Too",
+            "room_number": "002",
+            "room_type": "Double",
+            "nights": 2,
+            "total_cost": 360,
+            "status": "Cancelled",
+            "scheduled_check_in_date": "2026-12-15"
+        },
+        {
+            "booking_id": 773624,
+            "guest_name": "Shan",
+            "room_number": "005",
+            "room_type": "Single",
+            "nights": 1,
+            "total_cost": 120,
+            "status": "Completed",
+            "scheduled_check_in_date": "2026-12-17",
+            "check_in_date": "11/12/2026",
+            "check_in_time": "02:33:40",
+            "check_out_date": "11/12/2026",
+            "check_out_time": "02:33:43",
+            "deposit_due": 24.0,
+            "amount_paid": 120.0,
+            "balance_due": 0.0,
+            "payment_status": "Paid",
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Deposit",
+                    "amount": 24.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                },
+                {
+                    "type": "Remaining balance",
+                    "amount": 96.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 693311,
+            "guest_name": "AHAHAH",
+            "room_number": "005",
+            "room_type": "Single",
+            "nights": 3,
+            "total_cost": 360,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-24",
+            "payment_status": "Partially Paid",
+            "deposit_due": 72.0,
+            "amount_paid": 72.0,
+            "balance_due": 288.0,
+            "payment_method": "QR Code",
+            "payments": [
+                {
+                    "type": "Deposit",
+                    "amount": 72.0,
+                    "date": "2026-12-11",
+                    "method": "QR Code"
+                }
+            ]
+        },
+        {
+            "booking_id": 551597,
+            "guest_name": "WONG",
+            "room_number": "003",
+            "room_type": "Deluxe",
+            "nights": 2,
+            "total_cost": 500,
+            "status": "Reserved",
+            "scheduled_check_in_date": "2026-12-11",
+            "payment_status": "Deposit Pending",
+            "deposit_due": 100.0,
+            "amount_paid": 0.0,
+            "balance_due": 500,
+            "payment_method": "QR Code",
+            "payments": []
+        }
+    ]
+}
