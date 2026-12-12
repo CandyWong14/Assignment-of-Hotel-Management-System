@@ -148,20 +148,20 @@ Open the project folder in Visual Studio Code.
 In the terminal, navigate to the project directory and run the main
 Python file.
 
-For example, if your main file is named `hotel_management.py`:
+For example, if your main file is named `main.py`:
 
 ``` bash
-python hotel_management.py
+python main.py
 ```
 
 On Windows, you can also use:
 
 ``` bash
-py hotel_management.py
+py main.py
 ```
 
 > **Note:** If your main Python file has a different filename, replace
-> `hotel_management.py` with the actual filename of your application.
+> `main.py` with the actual filename of your application.
 
 ## Login Information
 
@@ -188,7 +188,8 @@ configured in your project's JSON data.
 
 ### Booking Status
 
--   Reserved → Checked In → Completed
+-   Reserved → Paid → Checked In → Check Out → Completed
+-   Reserved → Paid → Return → Cancelled
 -   Reserved → Cancelled
 
 ## Data Storage
@@ -236,7 +237,6 @@ Assignment-of-Hotel-Management-System/
 ├── image.png                # Application image asset (if included)
 ├── download(1).ico           # Application icon
 ├── download(1).jpeg          # Image asset
-├── .gitignore
 └── README.md
 ```
 
@@ -245,7 +245,6 @@ The files shown above are based on the project folder structure in Visual Studio
 ## Important Notes for GitHub
 
 - Keep `main.py`, all required Python modules, JSON data files, and image assets in the correct locations.
-- Do not upload the `__pycache__` folder. Python can recreate it when the application runs.
 - Check `users.json` before publishing the repository. Do not publish real staff passwords or private information. Use sample or demonstration account data instead.
 - Make sure image filenames in the code match the actual filenames in the project folder.
 
