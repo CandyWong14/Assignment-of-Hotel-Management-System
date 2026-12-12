@@ -209,14 +209,53 @@ affect the stored data.
 -   PDF export functions are available for booking history and hotel
     reports.
 
+## Project File Structure
+
+The project is organised into the following Python modules and data files:
+
+```text
+Assignment-of-Hotel-Management-System/
+│
+├── main.py                  # Main file used to start the application
+├── config.py                # Shared application configuration
+├── login.py                 # Staff login interface
+├── dashboard.py             # Main dashboard
+├── room_registration.py     # Room registration functions
+├── room_availability.py     # Room availability checking
+├── guest_booking.py         # Guest booking functions
+├── payment.py               # Payment management
+├── check_in_out.py          # Guest check-in and check-out
+├── hotel_reports.py         # Hotel reports
+├── json_store.py            # JSON data handling
+├── search_placeholder.py    # Search field helper
+├── convert_icon.py          # Icon conversion utility
+│
+├── RoomsManagement.json     # Room and booking data
+├── users.json               # Staff account data
+├── payment_qr.png           # Payment QR image (if included)
+├── image.png                # Application image asset (if included)
+├── download(1).ico           # Application icon
+├── download(1).jpeg          # Image asset
+├── .gitignore
+└── README.md
+```
+
+The files shown above are based on the project folder structure in Visual Studio Code. Keep the filenames and spelling consistent with your actual project.
+
+## Important Notes for GitHub
+
+- Keep `main.py`, all required Python modules, JSON data files, and image assets in the correct locations.
+- Do not upload the `__pycache__` folder. Python can recreate it when the application runs.
+- Check `users.json` before publishing the repository. Do not publish real staff passwords or private information. Use sample or demonstration account data instead.
+- Make sure image filenames in the code match the actual filenames in the project folder.
+
 ## Project Information
 
-**Course:** AMCS1034 Software Development Fundamentals\
-**Project Title:** Hotel Room Management Assistant App\
-**Application Name:** Luxe Hotel Management System\
-**Programme:** Diploma in Information Technology (DFT)
+**Course:** AMCS1034 Software Development Fundamentals  
+**Project Title:** Hotel Room Management Assistant App  
+**Application Name:** Luxe Hotel Room Management Assistant App  
+**Development Environment:** Visual Studio Code
 
-------------------------------------------------------------------------
+---
 
-Developed as a group assignment for AMCS1034 Software Development
-Fundamentals.
+Developed as a group assignment for AMCS1034 Software Development Fundamentals.
